@@ -21,10 +21,10 @@ function meta(title) {
   const t = title.toLowerCase();
   // Order matters: "Eid Al-Fitr Holiday" must read as a holiday, not fall
   // through to the catch-all because a later rule happened to match first.
-  if (/holiday|break|vacation|eid/.test(t)) return { cls: "text-clay-600 bg-clay-400/15" };
-  if (/exam|quizz|revision|result|map test/.test(t)) return { cls: "text-clay-600 bg-clay-400/15" };
-  if (/parents teacher conference/.test(t)) return { cls: "text-sage-600 bg-sage-500/12" };
-  if (/semester|ay \d{4}|re-opens|classes start/.test(t)) return { cls: "text-sage-600 bg-sage-500/12" };
+  if (/holiday|break|vacation|eid|hajj/.test(t)) return { cls: "text-clay-600 bg-clay-400/15" };
+  if (/exam|pre-board|preparatory leave|quizz|revision|result/.test(t)) return { cls: "text-clay-600 bg-clay-400/15" };
+  if (/test series|ptm|parents teacher conference/.test(t)) return { cls: "text-sage-600 bg-sage-500/12" };
+  if (/semester|ay \d{4}|re-opens|classes|academic session|teachers return/.test(t)) return { cls: "text-sage-600 bg-sage-500/12" };
   return { cls: "text-date-500 bg-clay-400/12" };
 }
 

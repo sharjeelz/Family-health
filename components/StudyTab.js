@@ -10,11 +10,15 @@ import Memories from "./Memories";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-// The timetable is Al Ijadah's now. The syllabus is still Pakistan
-// International's and stays hidden until the new school publishes one — if it
-// ever does; many schools post homework to a portal instead.
+// Back at Pakistan International School after a term at Al Ijadah, so the
+// timetable, calendar and syllabus are all PISR's again.
 const SHOW_TIMETABLE = true;
-const SHOW_SYLLABUS = false;
+const SHOW_SYLLABUS = true;
+
+// The school's lockup at the top of the tab. Null until we have PISR's; the
+// card is skipped rather than left empty.
+const SCHOOL_LOGO = null;
+const SCHOOL_NAME = "Pakistan International School, Riyadh";
 
 export default function StudyTab() {
   const [today, setToday] = useState(null);
@@ -48,14 +52,16 @@ export default function StudyTab() {
       <div className="space-y-5 min-w-0">
       {/* The school the tab is about. A wide lockup on white, so it sits in a
           plain card rather than being boxed or cropped. */}
+      {SCHOOL_LOGO && (
       <section className="bg-white rounded-3xl shadow-card px-5 py-4 sm:px-6 flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/school.png"
-          alt="Al Ijadah International School"
+          src={SCHOOL_LOGO}
+          alt={SCHOOL_NAME}
           className="h-12 sm:h-14 wall:h-16 w-auto object-contain"
         />
       </section>
+      )}
 
       {SHOW_TIMETABLE && (
       <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
@@ -111,6 +117,14 @@ export default function StudyTab() {
               );
             })}
           </div>
+        )}
+
+        {hasAny && (
+          <p className="text-xs text-ink-700/45 mt-6 leading-relaxed border-t border-sand-200 pt-3">
+            Nursery activities are expanded from the school's codes — CT (Circle
+            Time), EA (English Activity), IK (Islamic Knowledge), FT (Fun Time),
+            UA (Urdu Activity), MA (Math Activity), A&amp;C (Art &amp; Craft).
+          </p>
         )}
 
       </section>
