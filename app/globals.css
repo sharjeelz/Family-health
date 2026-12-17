@@ -97,6 +97,25 @@ body {
   display: none;
 }
 
+/* Dock: the selected pill slides between sections with a slight overshoot,
+   and the chosen icon lifts and settles as it arrives. */
+.dock-pill-moving {
+  transition: transform 0.42s cubic-bezier(0.34, 1.32, 0.5, 1), width 0.42s cubic-bezier(0.34, 1.32, 0.5, 1);
+}
+.dock-pop {
+  display: inline-block;
+  animation: dockPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s both;
+}
+@keyframes dockPop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.2); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-pill-moving { transition: none; }
+  .dock-pop { animation: none; }
+}
+
 /* A panel that scrolls inside a fixed screen. The bottom edge fades so it is
    obvious there is more; the padding lets the last item scroll clear of it. */
 .fade-bottom {
