@@ -65,7 +65,7 @@ with alpha support (`rgb(var(--c-x) / <alpha-value>)`):
 | `surface` | `#ffffff` | white @ 5.5% | cards |
 | `raised` | `#f6efe6` | white @ 9% | chips, inactive buttons, inset areas |
 | `line` | `#eadfc9` | white @ 8% | borders, dividers |
-| `text` | `#2a211b` | `#eef2f5` | primary text |
+| `fg` | `#2a211b` | `#eef2f5` | primary text (Tailwind: `text-fg`) |
 | `muted` | `#8a7461` | `#8fa1b0` | secondary text |
 | `accent` | `#c0602f` | `#7fd1c4` | countdowns, highlights, links |
 | `inverse` / `on-inverse` | `#2a211b` / `#fbf6ef` | `#e9eef2` / `#0a0f15` | active dock button, selected chips |
