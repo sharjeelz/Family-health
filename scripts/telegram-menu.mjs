@@ -10,6 +10,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const COMMANDS = [
+  { command: "buy", description: "Add to the fridge's grocery list — /buy milk, eggs, atta" },
+  { command: "list", description: "What's still to buy" },
+  { command: "got", description: "Tick something off as bought — /got milk" },
+  { command: "remind", description: "A reminder on the fridge — /remind Dentist tomorrow 4pm" },
   { command: "call", description: "Start a video call — the tablet at home rings" },
   { command: "endcall", description: "End the video call" },
   { command: "meeting", description: "Video call minutes used this month, and whether anything is owed" },
