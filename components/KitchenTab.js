@@ -256,118 +256,120 @@ function RecipeView({ recipe, onBack }) {
     ...(recipe.sourceUrl ? ["", ur ? "ویڈیو" : "Video", recipe.sourceUrl] : []),
   ].join("\n");
 
+  // Laid out for cooking at the fridge: the title bar across the top, then the
+  // video and ingredients on the left and the method on the right, each
+  // scrolling on its own so the ingredients stay in view while you follow the
+  // steps.
   return (
-    <ScrollPanel className="h-full">
-    <div data-ui="converted" className="space-y-5">
-      <section className="bg-surface rounded-3xl shadow-tile p-5">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <button
-            onClick={onBack}
-            className="h-16 px-6 rounded-2xl text-lg font-700 text-fg bg-raised active:scale-[0.97] transition"
-          >
-            ← All recipes
-          </button>
-          <button
-            onClick={toggleUrdu}
-            disabled={translating}
-            aria-pressed={ur}
-            className={`h-16 min-w-[64px] px-6 rounded-2xl text-lg transition active:scale-[0.97] disabled:opacity-50 ${
-              ur ? "bg-good text-on-inverse font-800" : "bg-raised text-muted font-urdu"
-            }`}
-          >
-            {translating ? "…" : ur ? "English" : "اردو"}
-          </button>
-        </div>
-
-        {error && <p className="text-accent font-700 text-base mb-3">{error}</p>}
-
-        <h2
-          {...rtl}
-          className={`text-3xl text-fg leading-tight ${ur ? "font-urdu leading-[1.9]" : "font-title"}`}
+    <div data-ui="converted" className="h-full flex flex-col gap-4">
+      <div className="shrink-0 flex items-center gap-4">
+        <button
+          onClick={onBack}
+          className="shrink-0 h-16 px-6 rounded-2xl text-lg font-700 text-fg bg-raised active:scale-[0.97] transition"
         >
-          {view.title}
-        </h2>
-        <p className="text-lg text-muted font-600 mt-1">
-          {[view.cuisine, view.minutes ? `${view.minutes} min` : null,
-            view.servings ? `serves ${view.servings}` : null].filter(Boolean).join(" · ")}
-        </p>
-        {view.summary && (
-          <p {...rtl} className={`text-lg text-fg/80 mt-3 ${ur ? urFont : "leading-relaxed"}`}>
-            {view.summary}
+          ← All recipes
+        </button>
+        <div className="min-w-0 flex-1">
+          <h2
+            {...rtl}
+            className={`text-3xl text-fg leading-tight truncate ${ur ? "font-urdu leading-[1.9]" : "font-title"}`}
+          >
+            {view.title}
+          </h2>
+          <p className="text-lg text-muted">
+            {[view.cuisine, view.minutes ? `${view.minutes} min` : null,
+              view.servings ? `serves ${view.servings}` : null].filter(Boolean).join(" · ")}
           </p>
-        )}
-
-        {/* The original video — handy for the bits a written method loses. */}
-        <div className="mt-4">
-          <VideoPlayer url={recipe.sourceUrl} poster={recipe.thumbnail} title={recipe.title} />
         </div>
-      </section>
-
-      <div className="grid gap-5 wall:grid-cols-3">
-        <section className="bg-surface rounded-3xl shadow-tile p-5">
-          <h3 className={`text-xl text-fg mb-3 ${ur ? "font-urdu" : "font-title"}`}>
-            {ur ? "اجزاء" : "Ingredients"}
-          </h3>
-          <ul className="space-y-2" {...rtl}>
-            {view.ingredients.map((i, n) => (
-              <li key={n} className={`text-lg text-fg flex gap-2 ${ur ? urFont : "leading-snug"}`}>
-                <span className="text-accent font-800 shrink-0">
-                  {[i.quantity, i.unit].filter(Boolean).join(" ")}
-                </span>
-                <span>
-                  {i.item}
-                  {i.notes && <span className="text-muted"> · {i.notes}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="bg-surface rounded-3xl shadow-tile p-5 wall:col-span-2">
-          <h3 className={`text-xl text-fg mb-3 ${ur ? "font-urdu" : "font-title"}`}>
-            {ur ? "ترکیب" : "Method"}
-          </h3>
-          <ol className="space-y-3" {...rtl}>
-            {view.steps.map((s, n) => (
-              <li key={n} className="flex gap-3">
-                <span className="shrink-0 w-10 h-10 rounded-full bg-raised text-muted font-700 text-lg flex items-center justify-center">
-                  {n + 1}
-                </span>
-                <p className={`text-lg text-fg flex-1 ${ur ? urFont : "leading-relaxed"}`}>
-                  {s.text}
-                  {s.seconds ? (
-                    <span className="text-muted font-700"> · {Math.round(s.seconds / 60)} min</span>
-                  ) : null}
-                </p>
-              </li>
-            ))}
-          </ol>
-
-          {view.tips.length > 0 && (
-            <>
-              <h3 className={`text-lg text-fg mt-6 mb-2 ${ur ? "font-urdu" : "font-title"}`}>
-                {ur ? "مشورے" : "Tips"}
-              </h3>
-              <ul className="space-y-1.5" {...rtl}>
-                {view.tips.map((t, n) => (
-                  <li key={n} className={`text-lg text-fg/80 ${ur ? urFont : "leading-relaxed"}`}>{t}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
+        <button
+          onClick={toggleUrdu}
+          disabled={translating}
+          aria-pressed={ur}
+          className={`shrink-0 h-16 min-w-[64px] px-6 rounded-2xl text-lg transition active:scale-[0.97] disabled:opacity-50 ${
+            ur ? "bg-good text-on-inverse font-700" : "bg-raised text-fg font-urdu"
+          }`}
+        >
+          {translating ? "…" : ur ? "English" : "اردو"}
+        </button>
       </div>
 
-      {/* Send the recipe to whoever is actually cooking. */}
-      <section className="bg-surface rounded-3xl shadow-tile px-5 pb-5 pt-1">
-        <ShareList
-          body={shareText}
-          // What the QR falls back to when the full recipe will not fit.
-          compact={[view.title, recipe.sourceUrl].filter(Boolean).join("\n")}
-          label="recipe"
-        />
-      </section>
+      {error && <p className="shrink-0 text-accent font-700 text-lg">{error}</p>}
+
+      <div className="flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5">
+        <section className="rounded-3xl bg-surface border border-line shadow-tile p-5 flex flex-col min-h-0">
+          <ScrollPanel className="flex-1">
+            {/* The original video — handy for the bits a written method loses. */}
+            <VideoPlayer url={recipe.sourceUrl} poster={recipe.thumbnail} title={recipe.title} />
+
+            <h3 className={`text-2xl text-fg mt-5 mb-3 ${ur ? "font-urdu" : "font-title"}`}>
+              {ur ? "اجزاء" : "Ingredients"}
+            </h3>
+            <ul className="space-y-2" {...rtl}>
+              {view.ingredients.map((i, n) => (
+                <li key={n} className={`text-xl text-fg flex gap-3 ${ur ? urFont : "leading-snug"}`}>
+                  <span className="text-accent font-700 shrink-0">
+                    {[i.quantity, i.unit].filter(Boolean).join(" ")}
+                  </span>
+                  <span>
+                    {i.item}
+                    {i.notes && <span className="text-muted"> · {i.notes}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            {view.summary && (
+              <p {...rtl} className={`text-lg text-muted mt-5 ${ur ? urFont : "leading-relaxed"}`}>
+                {view.summary}
+              </p>
+            )}
+
+            {/* Send the recipe to whoever is actually cooking. */}
+            <ShareList
+              body={shareText}
+              // What the QR falls back to when the full recipe will not fit.
+              compact={[view.title, recipe.sourceUrl].filter(Boolean).join("\n")}
+              label="recipe"
+            />
+          </ScrollPanel>
+        </section>
+
+        <section className="rounded-3xl bg-surface border border-line shadow-tile p-5 flex flex-col min-h-0">
+          <h3 className={`shrink-0 text-2xl text-fg mb-3 ${ur ? "font-urdu" : "font-title"}`}>
+            {ur ? "ترکیب" : "Method"}
+          </h3>
+          <ScrollPanel className="flex-1">
+            <ol className="space-y-4" {...rtl}>
+              {view.steps.map((s, n) => (
+                <li key={n} className="flex gap-4">
+                  <span className="shrink-0 w-10 h-10 rounded-full bg-raised text-fg font-700 text-lg flex items-center justify-center">
+                    {n + 1}
+                  </span>
+                  <p className={`text-xl text-fg flex-1 ${ur ? urFont : "leading-relaxed"}`}>
+                    {s.text}
+                    {s.seconds ? (
+                      <span className="text-muted font-700"> · {Math.round(s.seconds / 60)} min</span>
+                    ) : null}
+                  </p>
+                </li>
+              ))}
+            </ol>
+
+            {view.tips.length > 0 && (
+              <>
+                <h3 className={`text-xl text-fg mt-6 mb-2 ${ur ? "font-urdu" : "font-title"}`}>
+                  {ur ? "مشورے" : "Tips"}
+                </h3>
+                <ul className="space-y-1.5" {...rtl}>
+                  {view.tips.map((t, n) => (
+                    <li key={n} className={`text-lg text-fg/80 ${ur ? urFont : "leading-relaxed"}`}>{t}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </ScrollPanel>
+        </section>
+      </div>
     </div>
-    </ScrollPanel>
   );
 }
