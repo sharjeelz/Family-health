@@ -70,9 +70,9 @@ export default function KitchenSearch({ onOpenRecipe }) {
   }
 
   return (
-    <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-      <h2 className="font-display text-2xl font-600 text-ink-800 mb-1">Find a recipe</h2>
-      <p className="text-sm text-ink-700/55 mb-4">
+    <section className="bg-surface rounded-3xl shadow-tile p-5">
+      <h2 className="font-title text-2xl text-fg mb-1">Find a recipe</h2>
+      <p className="text-lg text-muted mb-4">
         Search cooking videos, then pull one into your library.
       </p>
 
@@ -81,30 +81,30 @@ export default function KitchenSearch({ onOpenRecipe }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="chicken karahi"
-          className="flex-1 rounded-2xl bg-sand-50 border border-sand-200 px-4 py-3 text-sm text-ink-800 placeholder:text-ink-700/35 focus:outline-none focus:border-clay-400"
+          className="flex-1 min-w-0 h-16 rounded-2xl bg-raised border border-line px-5 text-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent"
         />
         <button
           type="submit"
           disabled={q.trim().length < 2 || state.status === "searching"}
-          className="rounded-2xl bg-ink-800 text-sand-50 font-800 text-sm px-5 disabled:opacity-40"
+          className="h-16 rounded-2xl bg-inverse text-on-inverse font-700 text-xl px-6 active:scale-[0.97] transition disabled:opacity-40"
         >
           {state.status === "searching" ? "…" : "Search"}
         </button>
       </form>
 
       {state.status === "searching" && (
-        <p className="text-center text-ink-700/45 text-sm py-6">Searching YouTube…</p>
+        <p className="text-center text-muted text-lg py-6">Searching YouTube…</p>
       )}
 
       {state.status === "error" && (
-        <div className="rounded-2xl border border-dashed border-sand-200 bg-sand-50 p-5 text-center">
-          <p className="text-sm font-700 text-ink-800">Search failed</p>
-          <p className="text-sm text-ink-700/55 mt-1">{state.error}</p>
+        <div className="rounded-2xl border border-dashed border-line bg-raised p-5 text-center">
+          <p className="text-lg font-700 text-fg">Search failed</p>
+          <p className="text-lg text-muted mt-1">{state.error}</p>
         </div>
       )}
 
       {state.status === "ready" && state.results.length === 0 && (
-        <p className="text-center text-ink-700/45 text-sm py-6">Nothing found.</p>
+        <p className="text-center text-muted text-lg py-6">Nothing found.</p>
       )}
 
       {state.status === "ready" && state.results.length > 0 && (
@@ -117,31 +117,31 @@ export default function KitchenSearch({ onOpenRecipe }) {
             return (
               <li
                 key={v.videoId}
-                className="flex items-center gap-3 rounded-2xl bg-sand-50 border border-sand-200 p-2.5"
+                className="flex items-center gap-3 rounded-2xl bg-raised border border-line p-2.5"
               >
                 {v.thumbnail && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={v.thumbnail} alt="" className="w-24 h-16 object-cover rounded-xl shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-800 text-sm text-ink-800 leading-snug line-clamp-2">{v.title}</p>
-                  <p className="text-xs text-ink-700/50 font-600 mt-0.5">
+                  <p className="font-800 text-lg text-fg leading-snug line-clamp-2">{v.title}</p>
+                  <p className="text-base text-muted font-600 mt-0.5">
                     {[v.channel, duration(v.seconds)].filter(Boolean).join(" · ")}
                   </p>
                   {busy && (
-                    <p className="text-xs text-clay-600 font-700 mt-1">
+                    <p className="text-base text-accent font-700 mt-1">
                       {STATUS_LABEL[job.status] || "Working…"}
                     </p>
                   )}
                   {job?.status === "failed" && (
-                    <p className="text-xs text-clay-600 font-700 mt-1">{job.error || "Extraction failed"}</p>
+                    <p className="text-base text-accent font-700 mt-1">{job.error || "Extraction failed"}</p>
                   )}
                 </div>
 
                 {doneId ? (
                   <button
                     onClick={() => onOpenRecipe(doneId)}
-                    className="shrink-0 rounded-full bg-sage-500 text-white font-800 text-xs px-4 py-2"
+                    className="shrink-0 h-16 rounded-2xl bg-good text-on-inverse font-700 text-lg px-5 active:scale-[0.97] transition"
                   >
                     Open
                   </button>
@@ -149,7 +149,7 @@ export default function KitchenSearch({ onOpenRecipe }) {
                   <button
                     onClick={() => extract(v)}
                     disabled={busy}
-                    className="shrink-0 rounded-full bg-ink-800 text-sand-50 font-800 text-xs px-4 py-2 disabled:opacity-40"
+                    className="shrink-0 h-16 rounded-2xl bg-inverse text-on-inverse font-700 text-lg px-5 active:scale-[0.97] transition disabled:opacity-40"
                   >
                     {busy ? "…" : "Get recipe"}
                   </button>

@@ -31,7 +31,17 @@ export const SECTIONS = [
       { id: "memories", label: "Memories" },
     ],
   },
-  { id: "kitchen", label: "Kitchen", icon: "pot", title: "Kitchen" },
+  {
+    id: "kitchen",
+    label: "Kitchen",
+    icon: "pot",
+    title: "Kitchen",
+    views: [
+      { id: "recipes", label: "Recipes" },
+      { id: "grocery", label: "Grocery" },
+      { id: "guides", label: "Guides" },
+    ],
+  },
   { id: "cameras", label: "Cams", icon: "camera", title: "Cameras" },
   { id: "reminders", label: "Reminders", icon: "bell", title: "Reminders" },
 ];

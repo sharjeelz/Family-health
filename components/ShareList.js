@@ -43,37 +43,37 @@ export default function ShareList({ title, lines, body, compact, disabled, label
   if (disabled) return null;
 
   return (
-    <div className="mt-4 pt-4 border-t border-sand-200">
+    <div className="mt-4 pt-4 border-t border-line">
       <div className="flex flex-wrap items-center gap-2">
         <a
           href={waUrl}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full bg-sage-500 text-white font-800 text-xs px-4 py-2"
+          className="h-16 rounded-2xl bg-good text-on-inverse font-700 text-lg px-6 active:scale-[0.97] transition"
         >
           Send on WhatsApp
         </a>
         <button
           onClick={() => setShowQr((v) => !v)}
           aria-pressed={showQr}
-          className={`rounded-full font-800 text-xs px-4 py-2 transition-colors ${
-            showQr ? "bg-ink-800 text-sand-50" : "bg-sand-100 text-ink-700/60 hover:bg-sand-200"
+          className={`h-16 rounded-2xl font-700 text-lg px-6 active:scale-[0.97] transition ${
+            showQr ? "bg-inverse text-on-inverse" : "bg-raised text-muted"
           }`}
         >
           {showQr ? "Hide code" : "Scan to my phone"}
         </button>
         <button
           onClick={copy}
-          className="rounded-full bg-sand-100 text-ink-700/60 font-800 text-xs px-4 py-2 hover:bg-sand-200 transition-colors"
+          className="h-16 rounded-2xl bg-raised text-fg font-700 text-lg px-6 active:scale-[0.97] transition"
         >
           {copied ? "Copied" : "Copy text"}
         </button>
       </div>
 
       {showQr && !canScan && (
-        <div className="mt-4 rounded-2xl border border-dashed border-sand-200 bg-sand-50 p-4">
-          <p className="text-sm font-800 text-ink-800">Too long for a QR code</p>
-          <p className="text-sm text-ink-700/55 leading-snug mt-1">
+        <div className="mt-4 rounded-2xl border border-dashed border-line bg-raised p-4">
+          <p className="text-lg font-800 text-fg">Too long for a QR code</p>
+          <p className="text-lg text-muted leading-snug mt-1">
             Use “Send on WhatsApp” or “Copy text” instead — a code this size would not
             scan reliably from a tablet screen.
           </p>
@@ -81,22 +81,22 @@ export default function ShareList({ title, lines, body, compact, disabled, label
       )}
 
       {showQr && canScan && (
-        <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">
+        <div className="mt-4 flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`/api/qr?data=${encodeURIComponent(qrUrl)}`}
             alt={`QR code that opens WhatsApp on your phone with this ${label}`}
-            className="w-44 h-44 rounded-2xl border border-sand-200 bg-white p-2 shrink-0"
+            className="w-44 h-44 rounded-2xl border border-line bg-surface p-2 shrink-0"
           />
           <div className="min-w-0">
-            <p className="text-sm font-800 text-ink-800">
+            <p className="text-lg font-800 text-fg">
               Scan with your phone{!full && " — short version"}
             </p>
-            <p className="text-sm text-ink-700/55 leading-snug mt-1">
+            <p className="text-lg text-muted leading-snug mt-1">
               WhatsApp opens with the {label} already typed. Pick who to send it to — or
               send it to yourself so it is in your hand when you need it.
             </p>
-            <pre className="mt-3 text-[0.7rem] text-ink-700/50 font-600 whitespace-pre-wrap leading-relaxed max-h-32 overflow-y-auto">
+            <pre className="mt-3 text-base text-muted font-600 whitespace-pre-wrap leading-relaxed max-h-32 overflow-y-auto">
               {qrText}
             </pre>
           </div>

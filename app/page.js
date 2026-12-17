@@ -81,7 +81,7 @@ export default function Home() {
                 {tab === "deen" && <NamazTab view={view} />}
                 {tab === "study" && <StudyTab view={view} />}
                 {tab === "chores" && <ChoresTab />}
-                {tab === "kitchen" && <KitchenTab />}
+                {tab === "kitchen" && <KitchenTab view={view} />}
                 {tab === "cameras" && <CamerasTab />}
                 {tab === "reminders" && <RemindersTab />}
               </div>

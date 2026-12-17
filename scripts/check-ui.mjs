@@ -19,6 +19,13 @@ const OUT = ".playwright-mcp/check-ui";
 // Grows one section at a time as the redesign converts them.
 const CONVERTED_FILES = [
   "components/Avatar.js",
+  "components/BreadGuide.js",
+  "components/GroceryTab.js",
+  "components/HydrationGuide.js",
+  "components/KitchenSearch.js",
+  "components/KitchenTab.js",
+  "components/MealTiming.js",
+  "components/ShareList.js",
   "components/Banner.js",
   "components/Memories.js",
   "components/SchoolCalendarTable.js",

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import ShareList from "./ShareList";
+import Icon from "./Icon";
+import ScrollPanel from "./ScrollPanel";
 
 const KEY = "family-grocery-v1";
 
@@ -72,7 +74,17 @@ export default function GroceryTab() {
 
   function remove(id) {
     persist(items.filter((it) => it.id !== id));
+    setConfirming(null);
   }
+
+  // Deleting an item, or clearing everything bought, takes two taps: the
+  // first asks, for four seconds.
+  const [confirming, setConfirming] = useState(null);
+  useEffect(() => {
+    if (confirming == null) return;
+    const t = setTimeout(() => setConfirming(null), 4000);
+    return () => clearTimeout(t);
+  }, [confirming]);
 
   function clearDone() {
     persist(items.filter((it) => !it.done));
@@ -82,131 +94,132 @@ export default function GroceryTab() {
   const done = items.filter((i) => i.done);
   const onList = new Set(items.map((i) => i.text.toLowerCase()));
 
-  return (
-    <div className="space-y-5">
-      <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-        <h2 className="font-display text-2xl font-600 text-ink-800 mb-4">Grocery list</h2>
+  function Row({ it }) {
+    return (
+      <li className={`flex items-center gap-4 rounded-2xl border border-line bg-surface px-3 py-2 ${it.done ? "opacity-60" : ""}`}>
+        <button
+          onClick={() => toggle(it.id)}
+          aria-label={it.done ? "Mark not bought" : "Mark bought"}
+          className={`shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center transition active:scale-[0.95] ${
+            it.done ? "bg-good text-on-inverse" : "bg-raised text-muted border-2 border-line"
+          }`}
+        >
+          {it.done && <Icon name="check" className="w-8 h-8" />}
+        </button>
+        <span className={`flex-1 text-2xl text-fg ${it.done ? "line-through" : ""}`}>{it.text}</span>
+        {confirming === it.id ? (
+          <button
+            onClick={() => remove(it.id)}
+            className="shrink-0 h-16 px-5 rounded-2xl bg-danger text-on-inverse text-xl font-700 active:scale-[0.95] transition"
+          >
+            Delete?
+          </button>
+        ) : (
+          <button
+            onClick={() => setConfirming(it.id)}
+            aria-label={`Delete ${it.text}`}
+            className="shrink-0 w-16 h-16 rounded-2xl bg-raised text-muted flex items-center justify-center active:scale-[0.95] transition"
+          >
+            <Icon name="trash" className="w-7 h-7" />
+          </button>
+        )}
+      </li>
+    );
+  }
 
-        <div className="flex gap-2">
+  return (
+    <div className="grid grid-cols-[1.3fr_1fr] gap-5 h-full">
+      <section className="rounded-3xl bg-surface border border-line shadow-tile p-6 flex flex-col min-h-0">
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <h2 className="font-title text-3xl text-fg">
+            To buy{active.length > 0 && <span className="text-muted"> · {active.length}</span>}
+          </h2>
+          {done.length > 0 &&
+            (confirming === "clear" ? (
+              <button
+                onClick={() => {
+                  clearDone();
+                  setConfirming(null);
+                }}
+                className="h-16 px-5 rounded-2xl bg-danger text-on-inverse text-xl font-700 active:scale-[0.97] transition"
+              >
+                Clear {done.length}?
+              </button>
+            ) : (
+              <button
+                onClick={() => setConfirming("clear")}
+                className="h-16 px-5 rounded-2xl bg-raised text-fg text-xl font-600 active:scale-[0.97] transition"
+              >
+                Clear bought
+              </button>
+            ))}
+        </div>
+
+        {ready && items.length === 0 ? (
+          <p className="text-xl text-muted">The list is empty. Add items on the right.</p>
+        ) : (
+          <ScrollPanel className="flex-1">
+            <ul className="space-y-3">
+              {active.map((it) => (
+                <Row key={it.id} it={it} />
+              ))}
+            </ul>
+            {done.length > 0 && (
+              <>
+                <p className="text-base font-700 uppercase tracking-[0.18em] text-muted mt-8 mb-3">Bought</p>
+                <ul className="space-y-3">
+                  {done.map((it) => (
+                    <Row key={it.id} it={it} />
+                  ))}
+                </ul>
+              </>
+            )}
+          </ScrollPanel>
+        )}
+      </section>
+
+      <section className="rounded-3xl bg-surface border border-line shadow-tile p-6 flex flex-col min-h-0">
+        <div className="flex gap-3">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && add()}
             placeholder="Add an item…"
-            className="flex-1 rounded-2xl border border-sand-200 bg-sand-50 px-4 py-3 text-sm font-600 text-ink-800 placeholder:text-ink-700/40 focus:outline-none focus:border-clay-400"
+            aria-label="Grocery item"
+            className="flex-1 min-w-0 h-16 rounded-2xl border border-line bg-raised px-5 text-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent"
           />
           <button
             onClick={add}
-            className="shrink-0 rounded-2xl bg-clay-500 text-white font-800 px-5 py-3 text-sm hover:bg-clay-600 active:scale-95 transition"
+            disabled={!text.trim()}
+            className="shrink-0 h-16 px-6 rounded-2xl bg-inverse text-on-inverse text-xl font-700 active:scale-[0.97] transition disabled:opacity-40"
           >
             Add
           </button>
         </div>
 
-        {/* Quick-add staples */}
-        <p className="text-xs font-800 text-ink-700/40 uppercase tracking-wider mt-5 mb-2">
-          Quick add — staples
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {STAPLES.map((s) => {
-            const already = onList.has(s.toLowerCase());
-            return (
-              <button
-                key={s}
-                onClick={() => addText(s)}
-                disabled={already}
-                className={`rounded-full px-3 py-1.5 text-xs font-700 border transition active:scale-95 ${
-                  already
-                    ? "bg-sage-500/10 border-sage-500/30 text-sage-600 cursor-default"
-                    : "bg-sand-50 border-sand-200 text-ink-700/80 hover:border-clay-400 hover:text-clay-600"
-                }`}
-              >
-                {already ? "✓ " : "+ "}
-                {s}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-        <div className="flex items-center justify-between mb-1">
-          <h3 className="font-800 text-ink-800">
-            To buy {active.length > 0 && <span className="text-ink-700/40">({active.length})</span>}
-          </h3>
-          {done.length > 0 && (
-            <button
-              onClick={clearDone}
-              className="text-xs font-700 text-ink-700/45 hover:text-clay-500 transition"
-            >
-              Clear bought
-            </button>
-          )}
-        </div>
-
-        {ready && items.length === 0 && (
-          <p className="text-center text-ink-700/45 text-sm mt-4 py-4">
-            List is empty. Add items above or tap a staple.
-          </p>
-        )}
-
-        {/* Getting the list off the tablet and into a pocket on the way out. */}
-        <ShareList
-          title="Shopping list"
-          lines={active.map((it) => it.text)}
-          disabled={active.length === 0}
-        />
-
-        {active.length > 0 && (
-          <ul className="mt-3 space-y-2">
-            {active.map((it) => (
-              <li key={it.id} className="flex items-center gap-3 rounded-2xl bg-sand-50 border border-sand-200 px-4 py-3">
+        <p className="text-base font-700 uppercase tracking-[0.18em] text-muted mt-6 mb-3">Quick add</p>
+        <ScrollPanel className="flex-1">
+          <div className="flex flex-wrap gap-2">
+            {STAPLES.map((s) => {
+              const already = onList.has(s.toLowerCase());
+              return (
                 <button
-                  onClick={() => toggle(it.id)}
-                  aria-label="Mark bought"
-                  className="shrink-0 w-6 h-6 rounded-full border-2 border-sand-200 bg-white hover:border-sage-500 transition"
-                />
-                <span className="flex-1 text-sm font-700 text-ink-800">{it.text}</span>
-                <button
-                  onClick={() => remove(it.id)}
-                  aria-label="Delete"
-                  className="shrink-0 text-ink-700/30 hover:text-clay-500 transition text-lg leading-none"
+                  key={s}
+                  onClick={() => addText(s)}
+                  disabled={already}
+                  className={`min-h-[64px] min-w-[64px] rounded-2xl px-4 text-lg font-600 border transition active:scale-[0.97] ${
+                    already ? "bg-good/10 border-good/30 text-good" : "bg-raised border-line text-fg"
+                  }`}
                 >
-                  ×
+                  {already ? "✓ " : "+ "}
+                  {s}
                 </button>
-              </li>
-            ))}
-          </ul>
-        )}
+              );
+            })}
+          </div>
+        </ScrollPanel>
 
-        {done.length > 0 && (
-          <>
-            <p className="text-xs font-800 text-ink-700/40 uppercase tracking-wider mt-6 mb-2">Bought</p>
-            <ul className="space-y-2">
-              {done.map((it) => (
-                <li key={it.id} className="flex items-center gap-3 rounded-2xl px-4 py-2.5 opacity-60">
-                  <button
-                    onClick={() => toggle(it.id)}
-                    aria-label="Mark not bought"
-                    className="shrink-0 w-6 h-6 rounded-full bg-sage-500 border-2 border-sage-500 flex items-center justify-center"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M5 13l4 4L19 7" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                  <span className="flex-1 text-sm font-600 text-ink-700/60 line-through">{it.text}</span>
-                  <button
-                    onClick={() => remove(it.id)}
-                    aria-label="Delete"
-                    className="shrink-0 text-ink-700/30 hover:text-clay-500 transition text-lg leading-none"
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <ShareList title="Shopping list" lines={active.map((it) => it.text)} disabled={active.length === 0} />
       </section>
     </div>
   );

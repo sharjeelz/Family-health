@@ -5,6 +5,7 @@ import GroceryTab from "./GroceryTab";
 import KitchenSearch from "./KitchenSearch";
 import { fetchJson } from "../lib/fetchJson";
 import ShareList from "./ShareList";
+import ScrollPanel from "./ScrollPanel";
 import MealTiming from "./MealTiming";
 import HydrationGuide from "./HydrationGuide";
 import BreadGuide from "./BreadGuide";
@@ -12,13 +13,13 @@ import BreadGuide from "./BreadGuide";
 // MyKitchen — recipes from the RecipyAI project, fetched server-side so no
 // credentials or account details reach the tablet. Two views: the library,
 // and one recipe opened for cooking.
-export default function KitchenTab() {
+export default function KitchenTab({ view = "recipes" }) {
   const [state, setState] = useState({ status: "loading" });
   const [recipe, setRecipe] = useState(null);
   const [loadingId, setLoadingId] = useState(null);
-  // Grocery lives here rather than in the main tab bar: cooking and shopping
-  // belong together, and it keeps the bar short enough to read on the wall.
-  const [sub, setSub] = useState("recipes");
+  // Grocery and the guides live here rather than in the dock: cooking and
+  // shopping belong together. The header switches between them.
+  const sub = view;
 
   useEffect(() => {
     let alive = true;
@@ -42,60 +43,40 @@ export default function KitchenTab() {
       .finally(() => setLoadingId(null));
   }, []);
 
-  if (recipe) return <RecipeView recipe={recipe} onBack={() => setRecipe(null)} />;
+  if (recipe && sub === "recipes") return <RecipeView recipe={recipe} onBack={() => setRecipe(null)} />;
 
   return (
-    <div className="space-y-5">
-      <div className="flex gap-1 bg-sand-200 rounded-2xl p-1 border border-sand-200">
-        {[
-          ["recipes", "Recipes"],
-          ["grocery", "Grocery"],
-          ["guides", "Guides"],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => setSub(id)}
-            aria-current={sub === id ? "page" : undefined}
-            className={`flex-1 rounded-xl px-4 py-2.5 font-800 text-sm transition ${
-              sub === id
-                ? "bg-white text-ink-800 shadow-card"
-                : "text-ink-700/70 hover:bg-white/50 hover:text-ink-800"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
+    <div data-ui="converted" className="h-full">
       {sub === "grocery" && <GroceryTab />}
 
       {/* Meal timing, water and the bread guide used to sit behind a floating
           button on every screen. */}
       {sub === "guides" && (
-        <div className="space-y-4">
-          <MealTiming />
-          <HydrationGuide />
-          <BreadGuide />
-        </div>
-      )}
-
-      {sub === "recipes" && state.status !== "unconfigured" && (
-        <KitchenSearch onOpenRecipe={open} />
+        <ScrollPanel className="h-full">
+          <div className="grid grid-cols-3 gap-5 items-start">
+            <MealTiming defaultOpen />
+            <HydrationGuide defaultOpen />
+            <BreadGuide defaultOpen />
+          </div>
+        </ScrollPanel>
       )}
 
       {sub === "recipes" && (
-      <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-        <h2 className="font-display text-2xl font-600 text-ink-800 mb-1">My kitchen</h2>
-        <p className="text-sm text-ink-700/55 mb-4">Recipes saved in RecipyAI.</p>
+      <ScrollPanel className="h-full">
+      <div className="space-y-5">
+      {state.status !== "unconfigured" && <KitchenSearch onOpenRecipe={open} />}
+      <section className="bg-surface rounded-3xl shadow-tile p-5">
+        <h2 className="font-title text-2xl text-fg mb-1">My kitchen</h2>
+        <p className="text-lg text-muted mb-4">Recipes saved in RecipyAI.</p>
 
         {state.status === "loading" && (
-          <p className="text-center text-ink-700/45 text-sm py-6">Loading…</p>
+          <p className="text-center text-muted text-lg py-6">Loading…</p>
         )}
 
         {state.status === "unconfigured" && (
-          <div className="rounded-2xl border border-dashed border-sand-200 bg-sand-50 p-5 text-center">
-            <p className="text-sm font-700 text-ink-800">Not connected yet</p>
-            <p className="text-sm text-ink-700/55 mt-1 leading-snug">
+          <div className="rounded-2xl border border-dashed border-line bg-raised p-5 text-center">
+            <p className="text-lg font-700 text-fg">Not connected yet</p>
+            <p className="text-lg text-muted mt-1 leading-snug">
               Set RECIPYAI_URL, RECIPYAI_EMAIL and RECIPYAI_PASSWORD in .env.local,
               with the RecipyAI backend running.
             </p>
@@ -103,32 +84,32 @@ export default function KitchenTab() {
         )}
 
         {state.status === "error" && (
-          <div className="rounded-2xl border border-dashed border-sand-200 bg-sand-50 p-5 text-center">
-            <p className="text-sm font-700 text-ink-800">Can't reach RecipyAI</p>
-            <p className="text-sm text-ink-700/55 mt-1">{state.error}</p>
+          <div className="rounded-2xl border border-dashed border-line bg-raised p-5 text-center">
+            <p className="text-lg font-700 text-fg">Can't reach RecipyAI</p>
+            <p className="text-lg text-muted mt-1">{state.error}</p>
           </div>
         )}
 
         {state.status === "ready" && state.recipes.length === 0 && (
-          <p className="text-center text-ink-700/45 text-sm py-6">No recipes saved yet.</p>
+          <p className="text-center text-muted text-lg py-6">No recipes saved yet.</p>
         )}
 
         {state.status === "ready" && state.recipes.length > 0 && (
-          <ul className="grid gap-3 sm:grid-cols-2 wall:grid-cols-3">
+          <ul className="grid gap-4 grid-cols-3">
             {state.recipes.map((r) => (
               <li key={r.id}>
                 <button
                   onClick={() => open(r.id)}
                   disabled={loadingId === r.id}
-                  className="w-full text-left rounded-2xl bg-sand-50 border border-sand-200 overflow-hidden hover:border-clay-400 active:scale-[0.99] transition disabled:opacity-50"
+                  className="w-full text-left rounded-2xl bg-raised border border-line overflow-hidden active:scale-[0.99] transition disabled:opacity-50"
                 >
                   {r.thumbnail && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.thumbnail} alt="" className="w-full h-28 object-cover" />
+                    <img src={r.thumbnail} alt="" className="w-full h-36 object-cover" />
                   )}
                   <div className="p-3.5">
-                    <p className="font-800 text-sm text-ink-800 leading-snug">{r.title}</p>
-                    <p className="text-xs text-ink-700/50 font-600 mt-1">
+                    <p className="font-800 text-lg text-fg leading-snug">{r.title}</p>
+                    <p className="text-base text-muted font-600 mt-1">
                       {[r.cuisine, r.minutes ? `${r.minutes} min` : null].filter(Boolean).join(" · ") || "—"}
                     </p>
                   </div>
@@ -138,6 +119,8 @@ export default function KitchenTab() {
           </ul>
         )}
       </section>
+      </div>
+      </ScrollPanel>
       )}
     </div>
   );
@@ -174,7 +157,7 @@ function VideoPlayer({ url, poster, title }) {
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-block text-xs font-800 text-clay-600 bg-clay-400/15 px-3 py-1.5 rounded-full"
+        className="inline-flex items-center h-16 px-6 rounded-2xl text-lg font-700 text-accent bg-accent/15"
       >
         Open the source ↗
       </a>
@@ -182,7 +165,7 @@ function VideoPlayer({ url, poster, title }) {
   }
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-ink-800 aspect-video">
+    <div className="relative rounded-2xl overflow-hidden bg-inverse aspect-video">
       {playing ? (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
@@ -202,8 +185,8 @@ function VideoPlayer({ url, poster, title }) {
             <img src={poster} alt="" className="absolute inset-0 w-full h-full object-cover opacity-80" />
           )}
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center shadow-card group-hover:scale-105 transition">
-              <span className="ml-1 border-y-[11px] border-y-transparent border-l-[18px] border-l-ink-800" />
+            <span className="w-16 h-16 rounded-full bg-surface flex items-center justify-center shadow-tile transition">
+              <span className="ml-1 border-y-[11px] border-y-transparent border-l-[18px] border-l-fg" />
             </span>
           </span>
         </button>
@@ -274,12 +257,13 @@ function RecipeView({ recipe, onBack }) {
   ].join("\n");
 
   return (
-    <div className="space-y-5">
-      <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
+    <ScrollPanel className="h-full">
+    <div data-ui="converted" className="space-y-5">
+      <section className="bg-surface rounded-3xl shadow-tile p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
           <button
             onClick={onBack}
-            className="text-xs font-800 text-clay-600 bg-clay-400/15 px-3 py-1.5 rounded-full"
+            className="h-16 px-6 rounded-2xl text-lg font-700 text-fg bg-raised active:scale-[0.97] transition"
           >
             ← All recipes
           </button>
@@ -287,28 +271,28 @@ function RecipeView({ recipe, onBack }) {
             onClick={toggleUrdu}
             disabled={translating}
             aria-pressed={ur}
-            className={`text-xs px-3.5 py-1.5 rounded-full transition-colors disabled:opacity-50 ${
-              ur ? "bg-sage-500 text-white font-800" : "bg-sand-100 text-ink-700/60 font-urdu"
+            className={`h-16 min-w-[64px] px-6 rounded-2xl text-lg transition active:scale-[0.97] disabled:opacity-50 ${
+              ur ? "bg-good text-on-inverse font-800" : "bg-raised text-muted font-urdu"
             }`}
           >
             {translating ? "…" : ur ? "English" : "اردو"}
           </button>
         </div>
 
-        {error && <p className="text-clay-600 font-700 text-xs mb-3">{error}</p>}
+        {error && <p className="text-accent font-700 text-base mb-3">{error}</p>}
 
         <h2
           {...rtl}
-          className={`text-3xl text-ink-800 leading-tight ${ur ? "font-urdu leading-[1.9]" : "font-display font-600"}`}
+          className={`text-3xl text-fg leading-tight ${ur ? "font-urdu leading-[1.9]" : "font-title"}`}
         >
           {view.title}
         </h2>
-        <p className="text-sm text-ink-700/50 font-600 mt-1">
+        <p className="text-lg text-muted font-600 mt-1">
           {[view.cuisine, view.minutes ? `${view.minutes} min` : null,
             view.servings ? `serves ${view.servings}` : null].filter(Boolean).join(" · ")}
         </p>
         {view.summary && (
-          <p {...rtl} className={`text-sm text-ink-700/70 mt-3 ${ur ? urFont : "leading-relaxed"}`}>
+          <p {...rtl} className={`text-lg text-fg/80 mt-3 ${ur ? urFont : "leading-relaxed"}`}>
             {view.summary}
           </p>
         )}
@@ -320,39 +304,39 @@ function RecipeView({ recipe, onBack }) {
       </section>
 
       <div className="grid gap-5 wall:grid-cols-3">
-        <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-          <h3 className={`text-xl text-ink-800 mb-3 ${ur ? "font-urdu" : "font-display font-600"}`}>
+        <section className="bg-surface rounded-3xl shadow-tile p-5">
+          <h3 className={`text-xl text-fg mb-3 ${ur ? "font-urdu" : "font-title"}`}>
             {ur ? "اجزاء" : "Ingredients"}
           </h3>
           <ul className="space-y-2" {...rtl}>
             {view.ingredients.map((i, n) => (
-              <li key={n} className={`text-sm text-ink-800 flex gap-2 ${ur ? urFont : "leading-snug"}`}>
-                <span className="text-clay-600 font-800 shrink-0">
+              <li key={n} className={`text-lg text-fg flex gap-2 ${ur ? urFont : "leading-snug"}`}>
+                <span className="text-accent font-800 shrink-0">
                   {[i.quantity, i.unit].filter(Boolean).join(" ")}
                 </span>
                 <span>
                   {i.item}
-                  {i.notes && <span className="text-ink-700/45"> · {i.notes}</span>}
+                  {i.notes && <span className="text-muted"> · {i.notes}</span>}
                 </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6 wall:col-span-2">
-          <h3 className={`text-xl text-ink-800 mb-3 ${ur ? "font-urdu" : "font-display font-600"}`}>
+        <section className="bg-surface rounded-3xl shadow-tile p-5 wall:col-span-2">
+          <h3 className={`text-xl text-fg mb-3 ${ur ? "font-urdu" : "font-title"}`}>
             {ur ? "ترکیب" : "Method"}
           </h3>
           <ol className="space-y-3" {...rtl}>
             {view.steps.map((s, n) => (
               <li key={n} className="flex gap-3">
-                <span className="shrink-0 w-7 h-7 rounded-full bg-sand-100 text-ink-700/60 font-800 text-xs flex items-center justify-center">
+                <span className="shrink-0 w-10 h-10 rounded-full bg-raised text-muted font-700 text-lg flex items-center justify-center">
                   {n + 1}
                 </span>
-                <p className={`text-sm text-ink-800 flex-1 ${ur ? urFont : "leading-relaxed"}`}>
+                <p className={`text-lg text-fg flex-1 ${ur ? urFont : "leading-relaxed"}`}>
                   {s.text}
                   {s.seconds ? (
-                    <span className="text-ink-700/45 font-700"> · {Math.round(s.seconds / 60)} min</span>
+                    <span className="text-muted font-700"> · {Math.round(s.seconds / 60)} min</span>
                   ) : null}
                 </p>
               </li>
@@ -361,12 +345,12 @@ function RecipeView({ recipe, onBack }) {
 
           {view.tips.length > 0 && (
             <>
-              <h3 className={`text-lg text-ink-800 mt-6 mb-2 ${ur ? "font-urdu" : "font-display font-600"}`}>
+              <h3 className={`text-lg text-fg mt-6 mb-2 ${ur ? "font-urdu" : "font-title"}`}>
                 {ur ? "مشورے" : "Tips"}
               </h3>
               <ul className="space-y-1.5" {...rtl}>
                 {view.tips.map((t, n) => (
-                  <li key={n} className={`text-sm text-ink-700/70 ${ur ? urFont : "leading-relaxed"}`}>{t}</li>
+                  <li key={n} className={`text-lg text-fg/80 ${ur ? urFont : "leading-relaxed"}`}>{t}</li>
                 ))}
               </ul>
             </>
@@ -375,7 +359,7 @@ function RecipeView({ recipe, onBack }) {
       </div>
 
       {/* Send the recipe to whoever is actually cooking. */}
-      <section className="bg-white rounded-3xl shadow-card px-5 sm:px-6 pb-5 pt-1">
+      <section className="bg-surface rounded-3xl shadow-tile px-5 pb-5 pt-1">
         <ShareList
           body={shareText}
           // What the QR falls back to when the full recipe will not fit.
@@ -384,5 +368,6 @@ function RecipeView({ recipe, onBack }) {
         />
       </section>
     </div>
+    </ScrollPanel>
   );
 }
