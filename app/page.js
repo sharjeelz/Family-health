@@ -14,6 +14,7 @@ import KeepAwake from "../components/KeepAwake";
 import CallScreen from "../components/CallScreen";
 import WaterReminder from "../components/WaterReminder";
 import ReminderWatcher from "../components/ReminderWatcher";
+import GateAlert from "../components/GateAlert";
 import Dock, { SECTIONS } from "../components/Dock";
 import SectionHeader from "../components/SectionHeader";
 import ThemeClock from "../components/ThemeClock";
@@ -97,6 +98,7 @@ export default function Home() {
           <CallScreen />
           <WaterReminder />
           <ReminderWatcher />
+          <GateAlert onOpen={openTab} />
         </QuranPlayerProvider>
       </LanguageProvider>
     </WeatherProvider>

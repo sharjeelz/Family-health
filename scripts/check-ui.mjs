@@ -43,6 +43,7 @@ const CONVERTED_FILES = [
   "components/SurahPlayer.js",
   "components/TrackTile.js",
   "components/FlipClock.js",
+  "components/GateAlert.js",
   "components/HomeScreen.js",
   "components/HomeStrip.js",
   "components/Icon.js",
