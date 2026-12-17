@@ -4,8 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { playSound } from "../lib/audio";
 import { soundById } from "../lib/sounds";
 import Banner from "./Banner";
+import { useSharedList } from "../lib/useSharedList";
 
-const KEY = "family-reminders-v1";
 const FIRED = "reminder-fired-v1";
 const WDAY = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
@@ -30,10 +30,15 @@ const CATCHUP_MIN = 5;
 export default function ReminderWatcher() {
   const [toast, setToast] = useState(null); // { texts: [] }
   const timer = useRef(null);
+  // The list is on the server now (shared with Telegram's /remind); the check
+  // below runs on its own clock, so it reads the latest copy through a ref.
+  const { items: shared } = useSharedList("reminders");
+  const itemsRef = useRef([]);
+  itemsRef.current = shared;
 
   useEffect(() => {
     const check = () => {
-      const items = loadJSON(KEY, []);
+      const items = itemsRef.current;
       const fired = loadJSON(FIRED, {});
       const now = new Date();
       const tk = dayKey(now);

@@ -5,9 +5,8 @@ import { REMINDER_SOUNDS, soundById } from "../lib/sounds";
 import { playSound } from "../lib/audio";
 import Icon from "./Icon";
 import ScrollPanel from "./ScrollPanel";
+import { useSharedList } from "../lib/useSharedList";
 
-export const REMINDERS_KEY = "family-reminders-v1";
-const KEY = REMINDERS_KEY;
 
 const REPEATS = [
   { v: "once", label: "Once" },
@@ -20,15 +19,6 @@ const REPEATS = [
   { v: "fri", label: "Friday" },
   { v: "sat", label: "Saturday" },
 ];
-
-function load() {
-  if (typeof window === "undefined") return [];
-  try {
-    return JSON.parse(window.localStorage.getItem(KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
 
 function pad(n) {
   return String(n).padStart(2, "0");
@@ -52,26 +42,16 @@ function scheduleLabel(r) {
   return (dayMap[r.repeat] || "") + to12h(r.time);
 }
 
+// Reminders live on the server, shared with the family Telegram group's
+// /remind.
 export default function RemindersTab() {
-  const [items, setItems] = useState([]);
+  const { items, status, error, change } = useSharedList("reminders");
   const [text, setText] = useState("");
   const [time, setTime] = useState("");
   const [repeat, setRepeat] = useState("once");
   const [sound, setSound] = useState("chime");
   const [editingId, setEditingId] = useState(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setItems(load());
-    setReady(true);
-  }, []);
-
-  function persist(next) {
-    setItems(next);
-    try {
-      window.localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {}
-  }
+  const ready = status !== "loading";
 
   function resetForm() {
     setText("");
@@ -87,7 +67,12 @@ export default function RemindersTab() {
     const fields = { text: t, time: time || null, repeat: time ? repeat : null, sound: time ? sound : null };
     const due = time && repeat === "once" ? nextOccurrence(time) : null;
     if (editingId != null) {
-      persist(items.map((it) => (it.id === editingId ? { ...it, ...fields, due } : it)));
+      const id = editingId;
+      change(
+        (list) => list.map((it) => (it.id === id ? { ...it, ...fields, due } : it)),
+        "PATCH",
+        { id, ...fields, due }
+      );
       // let the edited reminder alert again with its new schedule
       try {
         const f = JSON.parse(window.localStorage.getItem("reminder-fired-v1") || "{}");
@@ -95,7 +80,8 @@ export default function RemindersTab() {
         window.localStorage.setItem("reminder-fired-v1", JSON.stringify(f));
       } catch {}
     } else {
-      persist([{ id: Date.now(), done: false, ...fields, due }, ...items]);
+      const item = { id: Date.now(), done: false, ...fields, due };
+      change((list) => [item, ...list], "POST", item);
     }
     resetForm();
   }
@@ -109,10 +95,16 @@ export default function RemindersTab() {
   }
 
   function toggle(id) {
-    persist(items.map((it) => (it.id === id ? { ...it, done: !it.done } : it)));
+    const it = items.find((i) => i.id === id);
+    if (!it) return;
+    change(
+      (list) => list.map((i) => (i.id === id ? { ...i, done: !i.done } : i)),
+      "PATCH",
+      { id, done: !it.done }
+    );
   }
   function remove(id) {
-    persist(items.filter((it) => it.id !== id));
+    change((list) => list.filter((i) => i.id !== id), "DELETE", null, `?id=${id}`);
     setConfirming(null);
     if (editingId === id) resetForm();
   }
@@ -191,7 +183,12 @@ export default function RemindersTab() {
         <h2 className="font-title text-3xl text-fg mb-4">
           To do{active.length > 0 && <span className="text-muted"> · {active.length}</span>}
         </h2>
-        {ready && items.length === 0 ? (
+        {status === "error" ? (
+          <div className="rounded-2xl border border-dashed border-line bg-raised p-6">
+            <p className="text-xl font-700 text-fg">Can&apos;t reach the reminders</p>
+            <p className="text-base text-muted mt-1">{error}</p>
+          </div>
+        ) : ready && items.length === 0 ? (
           <p className="text-xl text-muted">Nothing yet. Add the first family reminder on the right.</p>
         ) : (
           <ScrollPanel className="flex-1">

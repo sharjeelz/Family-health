@@ -22,6 +22,7 @@ import { WeatherProvider } from "../components/WeatherProvider";
 import { QuranPlayerProvider } from "../components/QuranPlayer";
 import { LanguageProvider } from "../lib/i18n";
 import { useIdleReturn } from "../lib/useIdleReturn";
+import { migrateLegacyLists } from "../lib/useSharedList";
 
 // One layout for the fridge tablet and a phone alike: a header, the section,
 // and the dock. The document never scrolls; only the section pane can.
@@ -41,6 +42,8 @@ export default function Home() {
 
   useEffect(() => {
     setToday(new Date());
+    // The grocery list and reminders moved from this tablet to the server.
+    migrateLegacyLists();
   }, []);
 
   useIdleReturn({ onHome: tab === "home", goHome: () => openTab("home") });

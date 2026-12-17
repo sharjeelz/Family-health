@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
-import { REMINDERS_KEY } from "./RemindersTab";
+import { useSharedList } from "../lib/useSharedList";
 import { buildStripCards, pinnedIndex, STRIP_INTERVAL_MS } from "../lib/homeStrip";
 import { formatDate, daysAwayLabel as personAway } from "../lib/birthdays";
 import { daysAwayLabel as occasionAway } from "../lib/hijriEvents";
@@ -11,13 +11,6 @@ import { daysAwayLabel as occasionAway } from "../lib/hijriEvents";
 // Which section the corner arrow opens, per card.
 const OPENS = { ayah: "deen", reminders: "reminders", occasion: "deen" };
 
-function loadReminders() {
-  try {
-    return JSON.parse(window.localStorage.getItem(REMINDERS_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
 
 function to12h(hhmm) {
   const [h, m] = String(hhmm).split(":").map(Number);
@@ -97,8 +90,9 @@ function CardBody({ card }) {
 // seconds after you last touched it.
 export default function HomeStrip({ now, onOpen }) {
   const minuteKey = now ? `${now.toDateString()} ${now.getHours()}:${now.getMinutes()}` : null;
+  const { items: reminders } = useSharedList("reminders");
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const cards = useMemo(() => (now ? buildStripCards({ now, reminders: loadReminders() }) : []), [minuteKey]);
+  const cards = useMemo(() => (now ? buildStripCards({ now, reminders }) : []), [minuteKey, reminders]);
   const pin = pinnedIndex(cards);
   const [offset, setOffset] = useState(0);
   const lastManual = useRef(0);

@@ -3,9 +3,9 @@
 import { useState, useEffect } from "react";
 import ShareList from "./ShareList";
 import Icon from "./Icon";
+import { useSharedList } from "../lib/useSharedList";
 import ScrollPanel from "./ScrollPanel";
 
-const KEY = "family-grocery-v1";
 
 // Common household staples for one-tap adds (plain names — add the rest manually).
 const STAPLES = [
@@ -29,38 +29,20 @@ const STAPLES = [
   "Vegetables",
 ];
 
-function load() {
-  if (typeof window === "undefined") return [];
-  try {
-    return JSON.parse(window.localStorage.getItem(KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
+// The list lives on the server, shared with the family Telegram group's /buy,
+// /list and /got.
 export default function GroceryTab() {
-  const [items, setItems] = useState([]);
+  const { items, status, error, change } = useSharedList("grocery");
   const [text, setText] = useState("");
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setItems(load());
-    setReady(true);
-  }, []);
-
-  function persist(next) {
-    setItems(next);
-    try {
-      window.localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {}
-  }
+  const ready = status !== "loading";
 
   function addText(value) {
     const t = value.trim();
     if (!t) return;
     // avoid duplicating an item that's already on the list (case-insensitive)
-    if (items.some((it) => it.text.toLowerCase() === t.toLowerCase())) return;
-    persist([{ id: Date.now(), text: t, done: false }, ...items]);
+    if (items.some((it) => !it.done && it.text.toLowerCase() === t.toLowerCase())) return;
+    const id = Date.now();
+    change((list) => [{ id, text: t, done: false }, ...list], "POST", { text: t, id });
   }
 
   function add() {
@@ -69,11 +51,17 @@ export default function GroceryTab() {
   }
 
   function toggle(id) {
-    persist(items.map((it) => (it.id === id ? { ...it, done: !it.done } : it)));
+    const it = items.find((i) => i.id === id);
+    if (!it) return;
+    change(
+      (list) => list.map((i) => (i.id === id ? { ...i, done: !i.done } : i)),
+      "PATCH",
+      { id, done: !it.done }
+    );
   }
 
   function remove(id) {
-    persist(items.filter((it) => it.id !== id));
+    change((list) => list.filter((i) => i.id !== id), "DELETE", null, `?id=${id}`);
     setConfirming(null);
   }
 
@@ -87,7 +75,7 @@ export default function GroceryTab() {
   }, [confirming]);
 
   function clearDone() {
-    persist(items.filter((it) => !it.done));
+    change((list) => list.filter((i) => !i.done), "DELETE", null, "?done=1");
   }
 
   const active = items.filter((i) => !i.done);
@@ -155,7 +143,12 @@ export default function GroceryTab() {
             ))}
         </div>
 
-        {ready && items.length === 0 ? (
+        {status === "error" ? (
+          <div className="rounded-2xl border border-dashed border-line bg-raised p-6">
+            <p className="text-xl font-700 text-fg">Can&apos;t reach the list</p>
+            <p className="text-base text-muted mt-1">{error}</p>
+          </div>
+        ) : ready && items.length === 0 ? (
           <p className="text-xl text-muted">The list is empty. Add items on the right.</p>
         ) : (
           <ScrollPanel className="flex-1">
