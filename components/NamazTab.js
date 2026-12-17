@@ -6,31 +6,27 @@ import { AZAAN_ENABLED_KEY } from "./AzaanManager";
 import SurahPlayer from "./SurahPlayer";
 import NaatPlayer from "./NaatPlayer";
 import DuaCards from "./DuaCards";
-import SectionTitle from "./SectionTitle";
-
-const ICONS = {
-  Fajr: "",
-  Dhuhr: "☀️",
-  Asr: "",
-  Maghrib: "",
-  Isha: "",
-};
 
 function to12h(t) {
   const [hh, mm] = t.split(":").map(Number);
-  const ampm = hh < 12 ? "AM" : "PM";
-  const h12 = ((hh + 11) % 12) + 1;
-  return `${h12}:${String(mm).padStart(2, "0")} ${ampm}`;
+  return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "AM" : "PM"}`;
 }
 
-export default function NamazTab() {
-  const { status, times, city } = usePrayerTimes();
+function countdown(next) {
+  if (next.hours > 0) return `${next.hours}h ${next.minutes}m`;
+  return `${next.minutes} min`;
+}
+
+// Faith → Prayers: today's five times large, the countdown, and the Azaan
+// on/off switch.
+function PrayersView() {
+  const { status, times } = usePrayerTimes();
   const [now, setNow] = useState(null);
   const [azaanOn, setAzaanOn] = useState(true);
 
   useEffect(() => {
     setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 1000 * 20);
+    const t = setInterval(() => setNow(new Date()), 20000);
     return () => clearInterval(t);
   }, []);
 
@@ -50,111 +46,82 @@ export default function NamazTab() {
 
   const next = times && now ? nextPrayer(times, now) : null;
 
+  if (!times) {
+    return (
+      <p className="text-2xl text-muted pt-8">
+        {status === "error" ? "Couldn't load prayer times — check the internet connection." : "Getting prayer times…"}
+      </p>
+    );
+  }
+
   return (
-    <div className="space-y-5">
-      {/* Countdown card removed — the dashboard's next-prayer widget shows
-          exactly this, so it was duplicated on every visit.
-      <section className="bg-gradient-to-br from-sage-600 to-sage-500 text-white rounded-3xl shadow-card p-6 text-center">
-        {status === "loading" && <p className="py-6 text-white/80">Getting prayer times…</p>}
-        {status === "error" && (
-          <p className="py-6 text-white/80 text-sm">
-            Couldn't load prayer times. Check the connection and reload.
-          </p>
-        )}
-        {status === "ready" && next && (
-          <>
-            <p className="text-white/75 font-700 text-sm uppercase tracking-wider">Next prayer</p>
-            <p className="font-display text-4xl font-700 mt-1">{next.nextName}</p>
-            <p className="text-white/90 font-800 text-lg mt-2 tabular-nums">
-              in {next.hours > 0 ? `${next.hours}h ` : ""}{next.minutes}m
-            </p>
-          </>
-        )}
-      </section>
+    <div className="grid grid-cols-[1.5fr_1fr] gap-5 h-full">
+      <ul className="flex flex-col gap-3">
+        {times.map((p, i) => {
+          const isNext = next && next.activeIndex === i;
+          return (
+            <li
+              key={p.name}
+              className={`flex-1 rounded-3xl px-8 flex items-center gap-4 ${
+                isNext ? "bg-inverse text-on-inverse" : "bg-surface border border-line shadow-tile text-fg"
+              }`}
+            >
+              <span className="font-title text-4xl">{p.name}</span>
+              {isNext && (
+                <span className="text-base font-700 uppercase tracking-[0.18em] opacity-70">Next</span>
+              )}
+              <span className="ml-auto text-4xl font-600 tabular-nums">{to12h(p.time)}</span>
+            </li>
+          );
+        })}
+      </ul>
 
-      */}
-
-      {/* Azaan alert settings */}
-      <section className="bg-white rounded-3xl shadow-card p-5 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-800 text-ink-800 text-sm flex items-center gap-2">
- Azaan alert
-          </p>
-          <p className="text-xs text-ink-700/50 font-600 mt-0.5">
-            Plays the adhan and shows a reminder at each prayer time.
-          </p>
+      <div className="flex flex-col gap-5">
+        <div className="flex-1 rounded-3xl bg-surface border border-line shadow-tile p-8 flex flex-col justify-center">
+          <p className="text-base font-700 uppercase tracking-[0.18em] text-muted">Next prayer</p>
+          {next && (
+            <>
+              <p className="font-title text-5xl text-fg mt-2">{next.nextName}</p>
+              <p className="font-title text-7xl text-accent mt-4 leading-none">{countdown(next)}</p>
+              <p className="text-xl text-muted mt-2">to go</p>
+            </>
+          )}
         </div>
+
         <button
           onClick={toggleAzaan}
           role="switch"
           aria-checked={azaanOn}
-          aria-label="Toggle azaan alert"
-          className={`relative w-12 h-7 rounded-full shrink-0 transition-colors ${
-            azaanOn ? "bg-sage-500" : "bg-sand-200"
-          }`}
+          className="rounded-3xl bg-surface border border-line shadow-tile p-6 flex items-center gap-5 text-left active:scale-[0.99] transition"
         >
-          <span
-            className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${
-              azaanOn ? "translate-x-5" : ""
-            }`}
-          />
+          <span className="flex-1">
+            <span className="block text-2xl font-700 text-fg">Azaan alert</span>
+            <span className="block text-base text-muted mt-1">
+              Plays the adhan and shows a reminder at each prayer time.
+            </span>
+          </span>
+          <span className={`relative shrink-0 w-24 h-14 rounded-full transition-colors ${azaanOn ? "bg-good" : "bg-raised"}`}>
+            <span
+              className={`absolute top-1 left-1 w-12 h-12 rounded-full bg-bg shadow-tile transition-transform ${
+                azaanOn ? "translate-x-10" : ""
+              }`}
+            />
+          </span>
         </button>
-      </section>
 
-      {/* Full timetable removed — it now lives on the dashboard's
-          next-prayer widget, which shows every prayer with its time.
-      <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-2xl font-600 text-ink-800">Today's prayers</h2>
-          {city && <span className="text-xs text-ink-700/50 font-600">{city}</span>}
-        </div>
-        <ul className="space-y-2">
-          {status === "ready" &&
-            times.map((p, i) => {
-              const isNext = next && next.activeIndex === i;
-              return (
-                <li
-                  key={p.name}
-                  className={`flex items-center justify-between rounded-2xl px-4 py-3 border ${
-                    isNext
-                      ? "bg-sage-500/10 border-sage-500/30"
-                      : "bg-sand-50 border-sand-200"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="text-xl" aria-hidden="true">{ICONS[p.name]}</span>
-                    <span className={`font-800 ${isNext ? "text-sage-600" : "text-ink-800"}`}>
-                      {p.name}
-                    </span>
-                    {isNext && (
-                      <span className="text-xs font-700 text-sage-600 bg-sage-500/15 px-2 py-0.5 rounded-full">
-                        next
-                      </span>
-                    )}
-                  </span>
-                  <span className={`font-700 tabular-nums ${isNext ? "text-sage-600" : "text-ink-700/70"}`}>
-                    {to12h(p.time)}
-                  </span>
-                </li>
-              );
-            })}
-        </ul>
-        <p className="text-xs text-ink-700/45 mt-4 text-center">
-          Times use the Umm al-Qura method. Confirm with your local masjid.
-        </p>
-      </section>
-      */}
-
-      <SurahPlayer />
-
-      <NaatPlayer />
-
-      {/* The going-out and coming-in duas. They lived on Home; they belong
-          with the rest of the deen material, and Home was getting long. */}
-      <SectionTitle className="pt-1">Duas</SectionTitle>
-      <div className="grid gap-5 wall:grid-cols-2 stagger">
-        <DuaCards />
+        <p className="text-base text-muted">Umm al-Qura times. Confirm with your local masjid.</p>
       </div>
+    </div>
+  );
+}
+
+export default function NamazTab({ view = "prayers" }) {
+  return (
+    <div data-ui="converted" className="h-full">
+      {view === "prayers" && <PrayersView />}
+      {view === "quran" && <SurahPlayer />}
+      {view === "naats" && <NaatPlayer />}
+      {view === "duas" && <DuaCards />}
     </div>
   );
 }

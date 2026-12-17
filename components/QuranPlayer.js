@@ -27,7 +27,7 @@ export function useQuranPlayer() {
   return useContext(Ctx);
 }
 
-export function QuranPlayerProvider({ children }) {
+export function QuranPlayerProvider({ children, showNowPlaying = true }) {
   const audioRef = useRef(null);
   const activeIdRef = useRef(null);
   const [activeId, setActiveId] = useState(null);
@@ -78,7 +78,7 @@ export function QuranPlayerProvider({ children }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <NowPlaying />
+      {showNowPlaying && <NowPlaying />}
       <audio
         ref={audioRef}
         preload="none"
@@ -113,40 +113,44 @@ function NowPlaying() {
   if (!s) return null;
   const isNaat = Boolean(s.urdu);
 
+  // Sits just above the dock, bottom right.
   return (
-    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-sm">
-      <div className="flex items-center gap-3 rounded-full bg-ink-900/95 text-sand-50 shadow-card backdrop-blur-sm pl-2 pr-3 py-2">
+    <div data-ui="converted" className="fixed right-6 bottom-[116px] z-30 w-[440px]">
+      <div className="flex items-center gap-3 rounded-3xl bg-inverse text-on-inverse shadow-tile p-2 pr-2">
         <button
           onClick={() => toggle(s)}
           aria-label={playing ? "Pause" : "Play"}
-          className="shrink-0 w-9 h-9 rounded-full bg-sage-500 hover:bg-sage-600 flex items-center justify-center active:scale-90 transition"
+          className="shrink-0 w-16 h-16 rounded-2xl bg-accent text-on-inverse flex items-center justify-center active:scale-[0.97] transition"
         >
-          {playing ? (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
-            </svg>
-          ) : (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7 5l12 7-12 7V5z" />
-            </svg>
-          )}
+          <PlayPause playing={playing} />
         </button>
-        <span className="min-w-0 flex-1 text-sm font-800 truncate">
-          {isNaat ? s.title : s.name}{" "}
-          <span className="text-sand-200/60 font-600">· {isNaat ? s.by : s.meaning}</span>
-        </span>
-        <span dir="rtl" lang={isNaat ? "ur" : "ar"} className="font-arabic text-lg shrink-0">
-          {isNaat ? s.urdu : s.arabic}
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-700 truncate">{isNaat ? s.title : s.name}</span>
+          <span className="block text-base opacity-70 truncate">{isNaat ? s.by : s.meaning}</span>
         </span>
         <button
           onClick={stop}
           aria-label="Stop"
-          className="shrink-0 text-sand-200/60 hover:text-sand-50 text-xl leading-none"
+          className="shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center opacity-80 active:scale-[0.97] transition"
         >
-          ×
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
         </button>
       </div>
     </div>
+  );
+}
+
+export function PlayPause({ playing, size = 24 }) {
+  return playing ? (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  ) : (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 5l12 7-12 7V5z" />
+    </svg>
   );
 }

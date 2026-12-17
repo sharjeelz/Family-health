@@ -7,7 +7,18 @@ import SosButton from "./SosButton";
 // app/page.js, so adding them back here brings them straight back.
 export const SECTIONS = [
   { id: "home", label: "Home", icon: "home", title: null },
-  { id: "deen", label: "Faith", icon: "moon", title: "Faith" },
+  {
+    id: "deen",
+    label: "Faith",
+    icon: "moon",
+    title: "Faith",
+    views: [
+      { id: "prayers", label: "Prayers" },
+      { id: "quran", label: "Quran" },
+      { id: "naats", label: "Naats" },
+      { id: "duas", label: "Duas" },
+    ],
+  },
   { id: "study", label: "School", icon: "book", title: "School" },
   { id: "kitchen", label: "Kitchen", icon: "pot", title: "Kitchen" },
   { id: "cameras", label: "Cams", icon: "camera", title: "Cameras" },

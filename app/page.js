@@ -34,6 +34,9 @@ export default function Home() {
     setNavCount((n) => n + 1);
   };
   const [today, setToday] = useState(null);
+  // The open view of each section that has views, remembered while you move
+  // between sections.
+  const [views, setViews] = useState({});
 
   useEffect(() => {
     setToday(new Date());
@@ -47,25 +50,35 @@ export default function Home() {
   }, [tab, navCount]);
 
   const section = SECTIONS.find((s) => s.id === tab);
+  const view = views[tab] || section?.views?.[0]?.id;
 
   return (
     <WeatherProvider>
       <LanguageProvider>
-        <QuranPlayerProvider>
+        {/* Faith shows playback on its own tiles, so the floating bar would
+            only repeat it there. */}
+        <QuranPlayerProvider showNowPlaying={tab !== "deen"}>
           <ThemeClock />
           <KeepAwake />
           <AzaanManager />
 
           <main className="h-full flex flex-col overflow-hidden">
-            {section?.title && <SectionHeader title={section.title} />}
+            {section?.title && (
+              <SectionHeader
+                title={section.title}
+                views={section.views}
+                view={view}
+                onView={(id) => setViews((v) => ({ ...v, [tab]: id }))}
+              />
+            )}
             <div id="tab-pane" className="flex-1 min-h-0 overflow-y-auto">
               <div
                 key={`${tab}-${navCount}`}
-                className={tab === "home" ? "h-full" : "max-w-5xl mx-auto px-8 pb-6"}
+                className={tab === "home" ? "h-full" : "h-full max-w-6xl mx-auto px-8 pb-6"}
               >
                 {tab === "home" && <HomeScreen onOpen={openTab} />}
                 {tab === "health" && today && <HealthTab today={today} />}
-                {tab === "deen" && <NamazTab />}
+                {tab === "deen" && <NamazTab view={view} />}
                 {tab === "study" && <StudyTab />}
                 {tab === "chores" && <ChoresTab />}
                 {tab === "kitchen" && <KitchenTab />}

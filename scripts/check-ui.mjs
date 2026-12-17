@@ -20,6 +20,12 @@ const OUT = ".playwright-mcp/check-ui";
 const CONVERTED_FILES = [
   "components/Banner.js",
   "components/Dock.js",
+  "components/DuaCards.js",
+  "components/NaatPlayer.js",
+  "components/NamazTab.js",
+  "components/QuranPlayer.js",
+  "components/SurahPlayer.js",
+  "components/TrackTile.js",
   "components/FlipClock.js",
   "components/HomeScreen.js",
   "components/HomeStrip.js",
@@ -49,6 +55,22 @@ for (const theme of ["day", "night"]) {
   for (const name of SECTIONS) {
     await page.locator('nav[aria-label="Sections"] button', { hasText: name }).click();
     await page.waitForTimeout(1200);
+    // Sections with views get each view checked; the rest count as one view.
+    const tabs = await page.locator('header [role="tab"]').allTextContents();
+    for (const viewName of tabs.length ? tabs : [null]) {
+      if (viewName) {
+        await page.locator('header [role="tab"]', { hasText: viewName }).click();
+        await page.waitForTimeout(600);
+      }
+      const where = viewName ? `${name} → ${viewName}` : name;
+      const shot = viewName ? `${name}-${viewName}` : name;
+      await checkView(theme, where, shot.toLowerCase());
+    }
+  }
+}
+
+async function checkView(theme, where, shot) {
+  {
     const found = await page.evaluate(() => {
       const out = [];
       const visible = (el) => {
@@ -80,8 +102,8 @@ for (const theme of ["day", "night"]) {
       }
       return out;
     });
-    for (const p of found) problems.push(`${theme} / ${name}: ${p}`);
-    await page.screenshot({ path: `${OUT}/${theme}-${name.toLowerCase()}.png` });
+    for (const p of found) problems.push(`${theme} / ${where}: ${p}`);
+    await page.screenshot({ path: `${OUT}/${theme}-${shot}.png` });
   }
 }
 
