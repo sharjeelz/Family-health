@@ -221,9 +221,12 @@ export default function SosButton({ className = "" }) {
         <span className="font-800 text-2xl tracking-wide">SOS</span>
         {/* Ring fills as they hold, so the wait is visible, not guessed */}
         {held > 0 && (
-          <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+          // Sized explicitly: an absolutely placed <svg> without a width and
+          // height falls back to 300×150 and spills far outside the button.
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 64 64" aria-hidden="true">
             <circle
-              cx="32" cy="32" r={R} fill="none" stroke="white" strokeWidth="4"
+              transform="rotate(-90 32 32)"
+              cx="32" cy="32" r={R} fill="none" stroke="currentColor" strokeWidth="4"
               strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - held)}
             />
           </svg>

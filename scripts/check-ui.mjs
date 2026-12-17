@@ -27,6 +27,7 @@ const CONVERTED_FILES = [
   "components/MealTiming.js",
   "components/ShareList.js",
   "components/Banner.js",
+  "components/CamerasTab.js",
   "components/Memories.js",
   "components/SchoolCalendarTable.js",
   "components/SchoolEvents.js",
