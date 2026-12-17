@@ -14,6 +14,20 @@ module.exports = {
         wallwide: { raw: "(min-width: 1200px) and (orientation: landscape)" },
       },
       colors: {
+        // Semantic tokens, defined per theme in app/globals.css. New and
+        // converted components use only these.
+        bg: "rgb(var(--c-bg) / <alpha-value>)",
+        fg: "rgb(var(--c-fg) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
+        accent: "rgb(var(--c-accent) / <alpha-value>)",
+        inverse: "rgb(var(--c-inverse) / <alpha-value>)",
+        "on-inverse": "rgb(var(--c-on-inverse) / <alpha-value>)",
+        good: "rgb(var(--c-good) / <alpha-value>)",
+        danger: "rgb(var(--c-danger) / <alpha-value>)",
+        surface: "var(--c-surface)",
+        raised: "var(--c-raised)",
+        line: "var(--c-line)",
+        // The old palette. Removed once every section uses the tokens.
         sand: {
           50: "#FBF8F3",
           100: "#F5EFE4",
@@ -39,6 +53,8 @@ module.exports = {
         },
       },
       fontFamily: {
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
+        flip: ["var(--font-flip)", "var(--font-body)", "sans-serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
         body: ["var(--font-body)", "system-ui", "sans-serif"],
         arabic: ["var(--font-arabic)", "Georgia", "serif"],
@@ -48,6 +64,7 @@ module.exports = {
       boxShadow: {
         soft: "0 2px 12px rgba(60, 52, 40, 0.06)",
         card: "0 4px 20px rgba(60, 52, 40, 0.08)",
+        tile: "var(--shadow-card)",
       },
     },
   },

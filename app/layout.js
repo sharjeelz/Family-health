@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Fraunces, Nunito, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu, Amiri_Quran } from "next/font/google";
+import { Fraunces, Inter, Oswald, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu, Amiri_Quran } from "next/font/google";
 import RegisterSW from "../components/RegisterSW";
 
 // Self-hosted via next/font: fonts are downloaded at build time and served
@@ -11,10 +11,17 @@ const fraunces = Fraunces({
   variable: "--font-display",
   display: "swap",
 });
-const nunito = Nunito({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["200", "300", "400", "500", "600", "700", "800"],
   variable: "--font-body",
+  display: "swap",
+});
+// The split-flap clock's digits: tall and narrow, like a real flip clock.
+const oswald = Oswald({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-flip",
   display: "swap",
 });
 // Arabic (Naskh) for Quran verses, Urdu (Nastaliq) for the Urdu translation.
@@ -65,7 +72,10 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${nunito.variable} ${naskh.variable} ${amiriQuran.variable} ${nastaliq.variable}`}
+      // ThemeClock changes this after load; the server always renders day.
+      data-theme="day"
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${inter.variable} ${oswald.variable} ${naskh.variable} ${amiriQuran.variable} ${nastaliq.variable}`}
     >
       <body>
         <RegisterSW />
