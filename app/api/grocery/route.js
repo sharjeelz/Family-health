@@ -1,4 +1,5 @@
 import { grocery } from "../../../lib/lists";
+import { rejectCrossSite } from "../../../lib/sameOrigin";
 
 // The shared grocery list. Telegram's /buy and /got change it too, so never cache.
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ export async function GET() {
 
 // { text } adds one item, { import: [...] } brings the tablet's old list in once.
 export async function POST(request) {
+  const refused = rejectCrossSite(request);
+  if (refused) return refused;
   try {
     const body = await request.json();
     if (Array.isArray(body.import)) return await ok({ imported: await grocery.importAll(body.import) });
@@ -28,6 +31,8 @@ export async function POST(request) {
 
 // { id, done }
 export async function PATCH(request) {
+  const refused = rejectCrossSite(request);
+  if (refused) return refused;
   try {
     const { id, done } = await request.json();
     await grocery.setDone(Number(id), Boolean(done));
@@ -39,6 +44,8 @@ export async function PATCH(request) {
 
 // ?id=123 deletes one item; ?done=1 clears everything bought.
 export async function DELETE(request) {
+  const refused = rejectCrossSite(request);
+  if (refused) return refused;
   try {
     const q = new URL(request.url).searchParams;
     if (q.get("done") === "1") await grocery.clearDone();

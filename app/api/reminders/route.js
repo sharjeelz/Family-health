@@ -1,4 +1,5 @@
 import { reminders } from "../../../lib/lists";
+import { rejectCrossSite } from "../../../lib/sameOrigin";
 
 // The shared reminders. Telegram's /remind adds to them, so never cache.
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ export async function GET() {
 
 // A reminder's fields add one; { import: [...] } brings the tablet's old list in once.
 export async function POST(request) {
+  const refused = rejectCrossSite(request);
+  if (refused) return refused;
   try {
     const body = await request.json();
     if (Array.isArray(body.import)) return await ok({ imported: await reminders.importAll(body.import) });
@@ -28,6 +31,8 @@ export async function POST(request) {
 
 // { id, done } ticks it; { id, ...fields } edits it.
 export async function PATCH(request) {
+  const refused = rejectCrossSite(request);
+  if (refused) return refused;
   try {
     const body = await request.json();
     const id = Number(body.id);
@@ -41,6 +46,8 @@ export async function PATCH(request) {
 
 // ?id=123
 export async function DELETE(request) {
+  const refused = rejectCrossSite(request);
+  if (refused) return refused;
   try {
     await reminders.remove(Number(new URL(request.url).searchParams.get("id")));
     return await ok();

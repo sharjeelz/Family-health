@@ -67,7 +67,10 @@ const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || "
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ignoreHTTPSErrors: true });
 
 for (const theme of ["day", "night"]) {
-  await page.goto(`${BASE}/?theme=${theme}`, { waitUntil: "networkidle" });
+  // Not "networkidle": the dashboard polls by design, and one slow outside
+  // request (prayer times, weather) can keep it from ever looking idle.
+  await page.goto(`${BASE}/?theme=${theme}`, { waitUntil: "load" });
+  await page.waitForTimeout(2500);
   for (const name of SECTIONS) {
     await page.locator('nav[aria-label="Sections"] button', { hasText: name }).click();
     await page.waitForTimeout(1200);
