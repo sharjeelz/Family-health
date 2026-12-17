@@ -1,7 +1,7 @@
 # Fridge UI redesign — design
 
 **Date:** 2026-12-17
-**Status:** approved 2026-12-17, not yet implemented
+**Status:** implemented 2026-12-17 (all seven steps)
 
 ## Purpose
 

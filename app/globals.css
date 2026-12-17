@@ -292,3 +292,9 @@ a:focus-visible {
   .wx-fog { animation: wxFog 3s ease-in-out infinite; }
   @keyframes wxFog { 0%,100% { opacity: 0.4; } 50% { opacity: 0.9; } }
 }
+
+/* Behind full-screen pop-ups (SOS, Azaan, a photo). Dark in both looks: it
+   is there to push the screen back, not to match it. */
+.scrim {
+  background-color: rgba(5, 8, 11, 0.78);
+}

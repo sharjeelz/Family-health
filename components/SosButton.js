@@ -234,22 +234,22 @@ export default function SosButton({ className = "" }) {
       </button>
 
       {state && (
-        <div data-hold-home className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 backdrop-blur-sm p-6">
-          <div className="pop-in w-full max-w-md bg-sand-50 rounded-3xl shadow-card p-6 text-center">
+        <div data-hold-home className="fixed inset-0 z-50 flex items-center justify-center scrim backdrop-blur-sm p-6">
+          <div className="pop-in w-full max-w-lg bg-bg border border-line rounded-3xl shadow-tile p-8 text-center">
             {state === "sending" && (
-              <p className="font-display text-2xl text-ink-800 py-6">Calling Ammi and Abu…</p>
+              <p className="font-title text-4xl text-fg py-6">Calling Ammi and Abu…</p>
             )}
 
             {state === "sent" && (
               <>
-                <p className="font-display text-3xl text-sage-600 font-600">
+                <p className="font-title text-4xl text-good">
                   Ammi and Abu have been told
                 </p>
-                <p className="text-ink-700/60 font-600 mt-2">They are coming. You are okay.</p>
+                <p className="text-xl text-fg/80 mt-2">They are coming. You are okay.</p>
 
                 {!reasonSent ? (
                   <>
-                    <p className="text-xs uppercase tracking-wider text-ink-700/45 font-700 mt-6 mb-2">
+                    <p className="text-base uppercase tracking-wider text-muted font-700 mt-6 mb-2">
                       Want to tell them more?
                     </p>
                     <div className="space-y-2">
@@ -257,7 +257,7 @@ export default function SosButton({ className = "" }) {
                         <button
                           key={r.id}
                           onClick={() => send(r.id)}
-                          className="w-full rounded-2xl bg-white border border-sand-200 px-4 py-3 font-800 text-ink-800 hover:bg-sand-100 active:scale-[0.98] transition"
+                          className="w-full min-h-[64px] rounded-2xl bg-surface border border-line px-5 text-xl font-700 text-fg active:scale-[0.98] transition"
                         >
                           {r.label}
                         </button>
@@ -265,11 +265,11 @@ export default function SosButton({ className = "" }) {
                     </div>
                   </>
                 ) : (
-                  <p className="mt-6 font-700 text-sage-600">Told them. Nothing else to do.</p>
+                  <p className="mt-6 text-xl font-700 text-good">Told them. Nothing else to do.</p>
                 )}
 
                 {/* For anything the buttons do not say. Spoken, not typed. */}
-                <div className="mt-5 pt-5 border-t border-sand-200">
+                <div className="mt-5 pt-5 border-t border-line">
                   <button
                     onPointerDown={startTalking}
                     onPointerUp={stopTalking}
@@ -277,22 +277,22 @@ export default function SosButton({ className = "" }) {
                     onPointerCancel={stopTalking}
                     onContextMenu={(e) => e.preventDefault()}
                     aria-label="Hold to talk to Ammi and Abu"
-                    className={`w-full rounded-2xl px-4 py-4 font-800 text-white transition select-none touch-none active:scale-[0.98] ${
-                      talking ? "bg-red-600 animate-pulse" : "bg-ink-800 hover:bg-ink-900"
+                    className={`w-full min-h-[72px] rounded-2xl px-5 text-xl font-700 text-white transition select-none touch-none active:scale-[0.98] ${
+                      talking ? "bg-danger animate-pulse" : "bg-bg"
                     }`}
                   >
                     {talking ? "Listening… let go when done" : "Hold to talk"}
                   </button>
                   {spoke === "sent" && (
-                    <p className="mt-2 text-sm font-700 text-sage-600">They can hear you.</p>
+                    <p className="mt-2 text-lg font-700 text-good">They can hear you.</p>
                   )}
                   {spoke === "failed" && (
-                    <p className="mt-2 text-sm font-700 text-red-700">
+                    <p className="mt-2 text-lg font-700 text-danger">
                       That didn't send. Use the buttons above, or phone them.
                     </p>
                   )}
                   {spoke === "nomic" && (
-                    <p className="mt-2 text-sm font-700 text-red-700">
+                    <p className="mt-2 text-lg font-700 text-danger">
                       This screen can't use the microphone. Use the buttons
                       above, or phone them.
                     </p>
@@ -306,11 +306,11 @@ export default function SosButton({ className = "" }) {
                     {/* Only the two most recent, and large. A child reading this
                         should not have to scroll to find what was just said. */}
                     {replies.slice(-2).map((r, i) => (
-                      <div key={i} className="rounded-2xl bg-sage-500/10 border border-sage-500/25 px-4 py-4">
-                        <p className="text-sm font-800 text-sage-600 uppercase tracking-wider">
+                      <div key={i} className="rounded-2xl bg-good/10 border border-good px-4 py-4">
+                        <p className="text-lg font-800 text-good uppercase tracking-wider">
                           {r.name}
                         </p>
-                        <p className="text-ink-800 font-700 text-2xl leading-snug mt-1 break-words">
+                        <p className="text-fg font-700 text-2xl leading-snug mt-1 break-words">
                           {r.text}
                         </p>
                       </div>
@@ -322,12 +322,12 @@ export default function SosButton({ className = "" }) {
 
             {state === "failed" && (
               <>
-                <p className="font-display text-3xl text-red-700 font-600">
+                <p className="font-title text-4xl text-danger">
                   Could not reach them
                 </p>
                 {/* No comforting lie here. If it did not send, the child needs
                     to dial, and needs the numbers big enough to read in a hurry. */}
-                <p className="text-ink-700/70 font-600 mt-2">
+                <p className="text-xl text-fg/80 mt-2">
                   The message did not go. Please phone them.
                 </p>
                 <div className="mt-5 space-y-3">
@@ -336,12 +336,12 @@ export default function SosButton({ className = "" }) {
                       <a
                         key={who}
                         href={`tel:${num}`}
-                        className="block rounded-2xl bg-white border-2 border-red-600/30 px-4 py-4"
+                        className="block rounded-2xl bg-surface border-2 border-danger px-4 py-4"
                       >
-                        <span className="block text-xs uppercase tracking-wider text-ink-700/50 font-700">
+                        <span className="block text-base uppercase tracking-wider text-muted font-700">
                           {who}
                         </span>
-                        <span className="block font-800 text-2xl text-ink-800 tabular-nums mt-0.5">
+                        <span className="block font-800 text-2xl text-fg tabular-nums mt-0.5">
                           {num}
                         </span>
                       </a>
@@ -355,7 +355,7 @@ export default function SosButton({ className = "" }) {
               {sirenOn && (
                 <button
                   onClick={hush}
-                  className="flex-1 rounded-2xl bg-ink-800 text-sand-50 px-4 py-3 font-800 active:scale-[0.98] transition"
+                  className="flex-1 h-16 rounded-2xl bg-danger text-white text-xl font-700 active:scale-[0.98] transition"
                 >
                   Stop siren
                 </button>
@@ -363,12 +363,12 @@ export default function SosButton({ className = "" }) {
               {canClose ? (
                 <button
                   onClick={dismiss}
-                  className="flex-1 rounded-2xl bg-sand-200 text-ink-800 px-4 py-3 font-800 active:scale-[0.98] transition"
+                  className="flex-1 h-16 rounded-2xl bg-surface border border-line text-fg text-xl font-700 active:scale-[0.98] transition"
                 >
                   Close
                 </button>
               ) : (
-                <p className="flex-1 self-center text-sm font-700 text-ink-700/50">
+                <p className="flex-1 self-center text-lg font-700 text-muted">
                   Waiting for Ammi and Abu…
                 </p>
               )}

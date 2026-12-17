@@ -319,12 +319,12 @@ export default function AzaanManager() {
       {active && (
         <div
           data-hold-home
-          className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-ink-900/70 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-6 scrim backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={`Time for ${active.name} prayer`}
         >
-          <div className="pop-in relative w-full max-w-md overflow-hidden rounded-[2rem] bg-gradient-to-b from-ink-900 to-ink-800 text-sand-50 shadow-card">
+          <div className="pop-in relative w-full max-w-md overflow-hidden rounded-[2rem] bg-bg border border-line text-fg shadow-tile">
             <div
               className="pointer-events-none absolute inset-0 opacity-70"
               style={{
@@ -336,18 +336,18 @@ export default function AzaanManager() {
             <div className="relative flex flex-col items-center text-center px-8 pt-9 pb-8">
               <MosqueScene />
 
-              <p className="text-sage-400 font-800 text-xs uppercase tracking-[0.22em] mt-6">
+              <p className="text-good font-800 text-base uppercase tracking-[0.22em] mt-6">
                 It's time for
               </p>
               <p className="font-display text-5xl font-700 mt-1">{active.name}</p>
 
-              <p dir="rtl" lang="ar" className="font-arabic text-2xl text-sand-100/90 mt-4 leading-loose">
+              <p dir="rtl" lang="ar" className="font-arabic text-2xl text-fg/90 mt-4 leading-loose">
                 {ARABIC_CALL[active.name] || "حَيَّ عَلَى الصَّلَاة"}
               </p>
-              <p className="text-sand-200/70 font-600 text-sm mt-1">Hayya ‘ala as-salah</p>
+              <p className="text-muted font-600 text-lg mt-1">Hayya ‘ala as-salah</p>
 
               {active.blocked && (
-                <p className="text-clay-400 font-700 text-xs mt-4">
+                <p className="text-accent font-700 text-base mt-4">
                   Sound was blocked by the browser.
                 </p>
               )}
@@ -360,14 +360,14 @@ export default function AzaanManager() {
                 {active.blocked && (
                   <button
                     onClick={playNow}
-                    className="rounded-2xl bg-clay-500 text-white font-800 px-6 py-3 text-sm hover:bg-clay-600 active:scale-95 transition"
+                    className="rounded-2xl bg-accent text-white font-800 px-6 py-3 text-lg active:scale-95 transition"
                   >
                     Play
                   </button>
                 )}
                 <button
                   onClick={close}
-                  className="rounded-2xl bg-sage-500 text-white font-800 px-6 py-3 text-sm hover:bg-sage-600 active:scale-95 transition"
+                  className="rounded-2xl bg-good text-white font-800 px-6 py-3 text-lg active:scale-95 transition"
                 >
                   Stop &amp; dismiss
                 </button>
@@ -385,9 +385,17 @@ export default function AzaanManager() {
 function MosqueScene() {
   return (
     <svg width="150" height="120" viewBox="0 0 150 120" aria-hidden="true">
+      {/* A true crescent, cut with a mask. It used to be a gold disc covered
+          by a circle in the card's colour, which showed as a dark blob once
+          the card turned light by day. */}
+      <defs>
+        <mask id="azaan-crescent">
+          <rect width="150" height="120" fill="white" />
+          <circle cx="123" cy="21" r="10" fill="black" />
+        </mask>
+      </defs>
       <g className="wx-pulse" style={{ transformOrigin: "118px 24px" }}>
-        <circle cx="118" cy="24" r="12" fill="#F5B841" />
-        <circle cx="123" cy="21" r="10" fill="#2C2419" />
+        <circle cx="118" cy="24" r="12" fill="#F5B841" mask="url(#azaan-crescent)" />
       </g>
       {[
         [28, 20],
@@ -397,7 +405,7 @@ function MosqueScene() {
         <path
           key={i}
           d={`M${x} ${y - 3} L${x + 1} ${y - 1} L${x + 3} ${y} L${x + 1} ${y + 1} L${x} ${y + 3} L${x - 1} ${y + 1} L${x - 3} ${y} L${x - 1} ${y - 1} Z`}
-          fill="#F0EADD"
+          fill="#F5B841"
           className="wx-flash"
           style={{ animationDelay: `${i * 0.6}s` }}
         />

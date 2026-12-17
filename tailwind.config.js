@@ -27,7 +27,9 @@ module.exports = {
         surface: "var(--c-surface)",
         raised: "var(--c-raised)",
         line: "var(--c-line)",
-        // The old palette. Removed once every section uses the tokens.
+        // The old palette. Every visible screen now uses the tokens above; this
+        // stays only for the hidden Health and Chores tabs and the AC cards,
+        // which are not shown. Convert them before bringing them back.
         sand: {
           50: "#FBF8F3",
           100: "#F5EFE4",
