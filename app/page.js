@@ -17,6 +17,7 @@ import ReminderWatcher from "../components/ReminderWatcher";
 import Dock, { SECTIONS } from "../components/Dock";
 import SectionHeader from "../components/SectionHeader";
 import ThemeClock from "../components/ThemeClock";
+import FitToScreen from "../components/FitToScreen";
 import { WeatherProvider } from "../components/WeatherProvider";
 import { QuranPlayerProvider } from "../components/QuranPlayer";
 import { LanguageProvider } from "../lib/i18n";
@@ -59,6 +60,7 @@ export default function Home() {
             only repeat it there. */}
         <QuranPlayerProvider showNowPlaying={tab !== "deen"}>
           <ThemeClock />
+          <FitToScreen />
           <KeepAwake />
           <AzaanManager />
 
