@@ -13,9 +13,9 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 // Back at Pakistan International School after a term at Al Ijadah, so the
 // timetable, calendar and syllabus are all PISR's again.
 //
-// The school's lockup beside the Tomorrow heading. Null until we have PISR's;
-// nothing is shown rather than an empty space.
-const SCHOOL_LOGO = null;
+// The school's crest beside the Tomorrow heading (from pisr.org). Set it to
+// null to hide it.
+const SCHOOL_LOGO = "/pisr-logo.png";
 const SCHOOL_NAME = "Pakistan International School, Riyadh";
 
 // School → Tomorrow: which books each child packs for the next school day.
@@ -66,7 +66,7 @@ function TomorrowView() {
         </div>
         {SCHOOL_LOGO && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={SCHOOL_LOGO} alt={SCHOOL_NAME} className="h-16 w-auto object-contain" />
+          <img src={SCHOOL_LOGO} alt={SCHOOL_NAME} className="h-24 w-24 object-contain" />
         )}
       </div>
 
