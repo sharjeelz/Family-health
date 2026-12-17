@@ -1,7 +1,7 @@
 # Telegram lists and night gate alert — design
 
 **Date:** 2026-12-17
-**Status:** design agreed in conversation; awaiting review of this document
+**Status:** implemented 2026-12-17
 
 Two features, built in this order.
 
