@@ -97,6 +97,13 @@ body {
   display: none;
 }
 
+/* A panel that scrolls inside a fixed screen. The bottom edge fades so it is
+   obvious there is more; the padding lets the last item scroll clear of it. */
+.fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+}
+
 /* Split-flap clock. Each tile is two static halves (new digit on top, old on
    the bottom while it flips) plus two folds: the old top half falls away, then
    the new bottom half lands. */

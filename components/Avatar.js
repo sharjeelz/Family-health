@@ -16,7 +16,7 @@ export default function Avatar({ photo, pos, size = 32, alt = "" }) {
     const initial = (alt || "").trim().charAt(0).toUpperCase();
     return (
       <span
-        className="inline-flex items-center justify-center rounded-full bg-sand-100 border border-sand-200 text-ink-700/60 font-800 shrink-0 align-middle"
+        className="inline-flex items-center justify-center rounded-full bg-raised border border-line text-muted font-800 shrink-0 align-middle"
         style={{ width: size, height: size, fontSize: size * 0.42 }}
         aria-hidden="true"
       >
@@ -26,7 +26,7 @@ export default function Avatar({ photo, pos, size = 32, alt = "" }) {
   }
   return (
     <span
-      className="inline-block rounded-full overflow-hidden bg-sand-100 border border-sand-200 shrink-0 align-middle"
+      className="inline-block rounded-full overflow-hidden bg-raised border border-line shrink-0 align-middle"
       style={{ width: size, height: size }}
     >
       <img

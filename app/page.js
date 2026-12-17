@@ -79,7 +79,7 @@ export default function Home() {
                 {tab === "home" && <HomeScreen onOpen={openTab} />}
                 {tab === "health" && today && <HealthTab today={today} />}
                 {tab === "deen" && <NamazTab view={view} />}
-                {tab === "study" && <StudyTab />}
+                {tab === "study" && <StudyTab view={view} />}
                 {tab === "chores" && <ChoresTab />}
                 {tab === "kitchen" && <KitchenTab />}
                 {tab === "cameras" && <CamerasTab />}

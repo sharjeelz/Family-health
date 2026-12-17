@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { upcomingEvents } from "../lib/calendar";
+import ScrollPanel from "./ScrollPanel";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -16,26 +17,27 @@ function fmtRange(start, finish, showYear) {
   return `${a}–${b}`;
 }
 
-// emoji + accent by rough category, from the title.
-function meta(title) {
+// Colour bar by rough category, from the title.
+function bar(title) {
   const t = title.toLowerCase();
   // Order matters: "Eid Al-Fitr Holiday" must read as a holiday, not fall
   // through to the catch-all because a later rule happened to match first.
-  if (/holiday|break|vacation|eid|hajj/.test(t)) return { cls: "text-clay-600 bg-clay-400/15" };
-  if (/exam|pre-board|preparatory leave|quizz|revision|result/.test(t)) return { cls: "text-clay-600 bg-clay-400/15" };
-  if (/test series|ptm|parents teacher conference/.test(t)) return { cls: "text-sage-600 bg-sage-500/12" };
-  if (/semester|ay \d{4}|re-opens|classes|academic session|teachers return/.test(t)) return { cls: "text-sage-600 bg-sage-500/12" };
-  return { cls: "text-date-500 bg-clay-400/12" };
+  if (/holiday|break|vacation|eid|hajj/.test(t)) return "bg-accent";
+  if (/exam|pre-board|preparatory leave|quizz|revision|result/.test(t)) return "bg-accent";
+  if (/test series|ptm|parents teacher conference/.test(t)) return "bg-good";
+  if (/semester|ay \d{4}|re-opens|classes|academic session|teachers return/.test(t)) return "bg-good";
+  return "bg-line";
 }
 
 function countdown(start, finish, today) {
-  if (start <= today && today <= finish) return { label: "Now", cls: "bg-sage-500 text-white" };
+  if (start <= today && today <= finish) return { label: "Now", cls: "bg-good text-on-inverse" };
   const days = Math.round((start - today) / 86400000);
-  if (days === 0) return { label: "Today", cls: "bg-sage-500 text-white" };
-  if (days === 1) return { label: "Tomorrow", cls: "bg-clay-500 text-white" };
-  return { label: `in ${days} days`, cls: "bg-sand-100 text-ink-700/70" };
+  if (days === 0) return { label: "Today", cls: "bg-good text-on-inverse" };
+  if (days === 1) return { label: "Tomorrow", cls: "bg-accent text-on-inverse" };
+  return { label: `in ${days} days`, cls: "bg-raised text-muted" };
 }
 
+// School → Events, left: what is coming up, soonest first.
 export default function SchoolEvents() {
   const [today, setToday] = useState(null);
   useEffect(() => {
@@ -44,49 +46,38 @@ export default function SchoolEvents() {
   }, []);
 
   if (!today) return null;
-  // Fifteen rather than five. The new calendar carries activities as well as
-  // term dates, so a short list would stop somewhere in the middle of next
-  // week and hide the things worth planning around.
+  // Fifteen rather than five: the calendar carries activities as well as term
+  // dates, so a short list would stop in the middle of next week.
   const events = upcomingEvents(today, 15);
   const thisYear = today.getFullYear();
 
   return (
-    <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-      <div className="flex items-center gap-2 mb-1">
-        <h2 className="font-display text-2xl font-600 text-ink-800">Upcoming events</h2>
-      </div>
-      <p className="text-sm text-ink-700/55 mb-4">From the school calendar (2026–27).</p>
+    <section className="rounded-3xl bg-surface border border-line shadow-tile p-6 flex flex-col min-h-0">
+      <h2 className="font-title text-3xl text-fg">Coming up</h2>
+      <p className="text-base text-muted mb-4">From the school calendar (2026–27).</p>
 
       {events.length === 0 ? (
-        <p className="text-center text-ink-700/45 text-sm py-4">No upcoming events on the calendar.</p>
+        <p className="text-xl text-muted py-4">No upcoming events on the calendar.</p>
       ) : (
-        <ul className="space-y-2">
-          {events.map((e, i) => {
-            const m = meta(e.title);
-            const c = countdown(e.start, e.finish, today);
-            return (
-              <li
-                key={i}
-                className="flex items-center gap-3 rounded-2xl bg-sand-50 border border-sand-200 px-3.5 py-3"
-              >
-                <span
-                  className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-lg ${m.cls}`}
-                  aria-hidden="true"
-                >
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-800 text-sm text-ink-800 leading-snug">{e.title}</p>
-                  <p className="text-xs text-ink-700/50 font-600 mt-0.5">
-                    {fmtRange(e.start, e.finish, e.start.getFullYear() !== thisYear)}
-                  </p>
-                </div>
-                <span className={`shrink-0 text-[11px] font-800 px-2.5 py-1 rounded-full ${c.cls}`}>
-                  {c.label}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <ScrollPanel className="flex-1">
+          <ul className="space-y-3">
+            {events.map((e, i) => {
+              const c = countdown(e.start, e.finish, today);
+              return (
+                <li key={i} className="flex items-center gap-4 rounded-2xl bg-raised px-4 py-3">
+                  <span className={`shrink-0 w-1.5 self-stretch rounded-full ${bar(e.title)}`} aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xl font-600 text-fg leading-snug">{e.title}</p>
+                    <p className="text-base text-muted">
+                      {fmtRange(e.start, e.finish, e.start.getFullYear() !== thisYear)}
+                    </p>
+                  </div>
+                  <span className={`shrink-0 text-base font-700 px-3 py-1 rounded-full ${c.cls}`}>{c.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </ScrollPanel>
       )}
     </section>
   );

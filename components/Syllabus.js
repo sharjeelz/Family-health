@@ -2,16 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { SYLLABUS } from "../lib/syllabusData";
+import ScrollPanel from "./ScrollPanel";
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function parseISO(s) {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
+// School → Syllabus: weeks down the left, the chosen week's work on the right.
+// Weeks that ended more than two weeks ago are hidden.
 export default function Syllabus() {
   const [childKey, setChildKey] = useState("zohaib");
   const [today, setToday] = useState(null);
-  const [openWeek, setOpenWeek] = useState(null); // null = follow current; -1 = all closed
+  const [picked, setPicked] = useState(null); // null = follow the current week
 
   useEffect(() => {
     const d = new Date();
@@ -20,7 +25,6 @@ export default function Syllabus() {
 
   const data = SYLLABUS[childKey];
 
-  // Hide weeks that ended more than 2 weeks ago.
   let weeks = data.weeks;
   let currentWeek = null;
   if (today) {
@@ -28,7 +32,10 @@ export default function Syllabus() {
     cutoff.setDate(cutoff.getDate() - 14);
     weeks = data.weeks.filter((w) => !w.end || parseISO(w.end) >= cutoff);
     for (const w of weeks) {
-      if (w.start && w.end && parseISO(w.start) <= today && today <= parseISO(w.end)) { currentWeek = w.week; break; }
+      if (w.start && w.end && parseISO(w.start) <= today && today <= parseISO(w.end)) {
+        currentWeek = w.week;
+        break;
+      }
     }
     if (currentWeek == null) {
       const up = weeks.find((w) => w.start && parseISO(w.start) > today);
@@ -36,121 +43,131 @@ export default function Syllabus() {
     }
   }
 
-  const effectiveOpen = openWeek == null ? currentWeek : openWeek;
+  const shownWeek = weeks.find((w) => w.week === (picked ?? currentWeek)) || null;
+
+  // The syllabus PDFs cover a term at a time. Say when ours runs out, rather
+  // than leaving an empty list that looks broken.
+  const lastEnd = data.weeks.reduce((m, w) => (w.end && w.end > m ? w.end : m), "");
+  const lastEndLabel = lastEnd ? (() => {
+    const d = parseISO(lastEnd);
+    return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  })() : null;
 
   function badge(w) {
     if (!today || !w.start) return null;
-    const s = parseISO(w.start), e = parseISO(w.end || w.start);
-    if (s <= today && today <= e) return { t: "This week", c: "bg-sage-500 text-white" };
+    const s = parseISO(w.start);
+    const e = parseISO(w.end || w.start);
+    if (s <= today && today <= e) return { t: "This week", c: "bg-good text-on-inverse" };
     const days = Math.round((s - today) / 86400000);
-    if (days > 0) return { t: days === 1 ? "Tomorrow" : `in ${days} days`, c: w.week === currentWeek ? "bg-clay-500 text-white" : "bg-sand-100 text-ink-700/60" };
-    return { t: "done", c: "bg-sand-100 text-ink-700/40" };
-  }
-
-  function pickChild(k) {
-    setChildKey(k);
-    setOpenWeek(null);
+    if (days > 0) return { t: days === 1 ? "Tomorrow" : `in ${days} days`, c: "bg-raised text-muted" };
+    return { t: "Done", c: "bg-raised text-muted" };
   }
 
   return (
-    <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-      <div className="flex items-center gap-2 mb-1">
-        <h2 className="font-display text-2xl font-600 text-ink-800">Syllabus — what to prepare</h2>
-      </div>
-      <p className="text-sm text-ink-700/55 mb-4">Straight from the school syllabus. Past weeks are hidden.</p>
-
-      {/* child toggle */}
-      <div className="flex gap-2 mb-4">
-        {Object.entries(SYLLABUS).map(([k, c]) => {
-          const active = k === childKey;
-          return (
+    <div className="grid grid-cols-[380px_1fr] gap-5 h-full">
+      <div className="flex flex-col gap-4 min-h-0">
+        <div className="flex gap-2 rounded-2xl bg-raised p-1.5">
+          {Object.entries(SYLLABUS).map(([k, c]) => (
             <button
               key={k}
-              onClick={() => pickChild(k)}
-              className={`flex-1 rounded-2xl border px-3 py-2.5 text-sm font-800 transition ${
-                active ? "bg-sage-500 text-white border-sage-500" : "bg-sand-50 text-ink-700/70 border-sand-200 hover:border-sage-500/40"
+              onClick={() => {
+                setChildKey(k);
+                setPicked(null);
+              }}
+              aria-pressed={k === childKey}
+              className={`flex-1 h-16 rounded-xl text-xl font-600 transition active:scale-[0.97] ${
+                k === childKey ? "bg-inverse text-on-inverse" : "text-muted"
               }`}
             >
               {c.label}
-              <span className={`font-600 ${active ? "text-white/80" : "text-ink-700/45"}`}> · {c.grade}</span>
             </button>
-          );
-        })}
+          ))}
+        </div>
+
+        {weeks.length > 0 && (
+          <ScrollPanel className="flex-1">
+            <ul className="space-y-2">
+              {weeks.map((w) => {
+                const b = badge(w);
+                const on = shownWeek && shownWeek.week === w.week;
+                return (
+                  <li key={w.week}>
+                    <button
+                      onClick={() => setPicked(w.week)}
+                      className={`w-full min-h-[64px] rounded-2xl px-5 flex items-center gap-3 text-left transition active:scale-[0.98] ${
+                        on ? "bg-inverse text-on-inverse" : "bg-surface border border-line text-fg"
+                      }`}
+                    >
+                      <span className="text-xl font-700">Week {w.week}</span>
+                      <span className={`text-base truncate ${on ? "opacity-70" : "text-muted"}`}>
+                        {w.month} {w.dates}
+                      </span>
+                      {b && <span className={`ml-auto shrink-0 text-base font-600 px-3 py-0.5 rounded-full ${b.c}`}>{b.t}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </ScrollPanel>
+        )}
+
+        {/* Urdu-script subjects don't parse cleanly; open the real PDF page. */}
+        {data.pdfSubjects?.length > 0 && (
+          <div className="mt-auto">
+            <p className="text-base text-muted mb-2">Urdu-script subjects — open the page</p>
+            <div className="flex flex-wrap gap-2">
+              {data.pdfSubjects.map((s) => (
+                <a
+                  key={s.name}
+                  href={`${data.pdf}#page=${s.page}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[64px] min-w-[64px] inline-flex items-center justify-center rounded-2xl bg-surface border border-line px-5 text-lg font-600 text-fg active:scale-[0.97] transition"
+                >
+                  {s.name} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* weeks accordion */}
-      {weeks.length === 0 ? (
-        <p className="text-center text-ink-700/45 text-sm py-4">No upcoming weeks in the syllabus.</p>
-      ) : (
-        <div className="space-y-2">
-          {weeks.map((w) => {
-            const b = badge(w);
-            const open = effectiveOpen === w.week;
-            return (
-              <div key={w.week} className="rounded-2xl border border-sand-200 overflow-hidden">
-                <button
-                  onClick={() => setOpenWeek(open ? -1 : w.week)}
-                  aria-expanded={open}
-                  className={`w-full flex items-center justify-between gap-2 px-4 py-3 text-left transition-colors ${
-                    open ? "bg-sage-500/10" : "bg-sand-50 hover:bg-sand-100"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <span className="font-800 text-sm text-ink-800">Week {w.week}</span>
-                    <span className="text-xs text-ink-700/55 font-600 truncate">{w.month} {w.dates}</span>
-                  </span>
-                  <span className="flex items-center gap-2 shrink-0">
-                    {b && <span className={`text-[11px] font-800 px-2 py-0.5 rounded-full ${b.c}`}>{b.t}</span>}
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true">
-                      <path d="M6 9l6 6 6-6" stroke="#A9552C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </button>
-
-                {open && (
-                  <div className="px-4 pb-4 pt-1 space-y-3 pop-in">
-                    {w.subjects.map((s) => (
-                      <div key={s.name}>
-                        <p className="font-800 text-xs uppercase tracking-wider text-clay-600 mb-1">{s.name}</p>
-                        <ul className="space-y-0.5">
-                          {s.lines.map((ln, i) => (
-                            <li key={i} className="text-sm text-ink-700/80 leading-snug flex gap-1.5">
-                              <span className="text-sage-500/60 shrink-0" aria-hidden="true">·</span>
-                              <span>{ln.replace(/^[\s ]+/, "")}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+      <section className="rounded-3xl bg-surface border border-line shadow-tile p-8 flex flex-col min-h-0">
+        {shownWeek ? (
+          <>
+            <h2 className="font-title text-3xl text-fg">
+              {data.label} · Week {shownWeek.week}
+            </h2>
+            <p className="text-xl text-muted">
+              {shownWeek.month} {shownWeek.dates} · {data.grade}
+            </p>
+            <ScrollPanel className="flex-1 mt-6">
+              <div className="space-y-6">
+                {shownWeek.subjects.map((s) => (
+                  <div key={s.name}>
+                    <p className="text-base font-700 uppercase tracking-[0.18em] text-accent mb-2">{s.name}</p>
+                    <ul className="space-y-1">
+                      {s.lines.map((ln, i) => (
+                        <li key={i} className="text-xl text-fg leading-snug">
+                          {ln.replace(/^[\s ]+/, "")}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                )}
+                ))}
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* RTL subjects (Urdu/Arabic/Quran) — open the real PDF page */}
-      {data.pdfSubjects?.length > 0 && (
-        <div className="mt-4 pt-3 border-t border-sand-200">
-          <p className="text-xs font-800 text-ink-700/45 uppercase tracking-wider mb-2">
-            Urdu-script subjects — open the page
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {data.pdfSubjects.map((s) => (
-              <a
-                key={s.name}
-                href={`${data.pdf}#page=${s.page}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full bg-sand-50 border border-sand-200 px-3 py-1.5 text-xs font-800 text-ink-700/80 hover:border-clay-400 hover:text-clay-600 transition"
-              >
-                {s.name} ↗
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
+            </ScrollPanel>
+          </>
+        ) : (
+          <>
+            <h2 className="font-title text-3xl text-fg">No upcoming weeks</h2>
+            <p className="text-xl text-muted mt-3 leading-relaxed">
+              The syllabus we have for {data.label} {lastEndLabel ? `ends on ${lastEndLabel}` : "is empty"}. The next
+              term&apos;s weeks appear here once the school&apos;s new syllabus PDF is added.
+            </p>
+          </>
+        )}
+      </section>
+    </div>
   );
 }

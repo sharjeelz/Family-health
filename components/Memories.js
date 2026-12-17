@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { CHILDREN } from "../lib/plan";
+import ScrollPanel from "./ScrollPanel";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -11,7 +12,8 @@ function when(iso) {
   return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// Photographs from school events, sent to the family group and filed here.
+// School → Memories: photographs from school events, sent to the family group
+// and filed here. Tap one to see it full screen.
 export default function Memories() {
   const [state, setState] = useState({ status: "loading" });
   const [who, setWho] = useState("all");
@@ -56,94 +58,83 @@ export default function Memories() {
   const shown = who === "all" ? all : all.filter((m) => !m.child_id || m.child_id === who);
 
   return (
-    <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-      <h2 className="font-display text-2xl font-600 text-ink-800 mb-1">Memories</h2>
-      <p className="text-sm text-ink-700/55 mb-4">
-        Send a photo to the family group with a caption — it lands here.
-      </p>
-
-      <div className="flex gap-1 bg-sand-200 rounded-2xl p-1 border border-sand-200 mb-4">
-        {/* "All", not "Both": this shows everything, including photographs of
-            one child. Labelled "Both" it read as "photographs of both of
-            them", which made a picture of Zohaib look wrongly filed. */}
-        {[["all", "All"], ...CHILDREN.map((c) => [c.id, c.name])].map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => setWho(id)}
-            aria-current={who === id ? "page" : undefined}
-            className={`flex-1 rounded-xl px-3 py-2 font-800 text-sm transition ${
-              who === id
-                ? "bg-white text-ink-800 shadow-card"
-                : "text-ink-700/70 hover:bg-white/50 hover:text-ink-800"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+    <div className="h-full flex flex-col gap-4">
+      <div className="flex items-center gap-6">
+        <div className="flex gap-1.5 rounded-2xl bg-raised p-1.5">
+          {/* "All", not "Both": this shows everything, including photographs of
+              one child. Labelled "Both" it read as "photographs of both of
+              them", which made a picture of Zohaib look wrongly filed. */}
+          {[["all", "All"], ...CHILDREN.map((c) => [c.id, c.name])].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setWho(id)}
+              aria-pressed={who === id}
+              className={`min-w-[140px] h-16 px-6 rounded-xl text-xl font-600 transition active:scale-[0.97] ${
+                who === id ? "bg-inverse text-on-inverse" : "text-muted"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="text-base text-muted">Send a photo to the family group with a caption — it lands here.</p>
       </div>
 
-      {state.status === "loading" && (
-        <p className="text-center text-ink-700/45 text-sm py-6">Loading…</p>
-      )}
+      {state.status === "loading" && <p className="text-xl text-muted py-6">Loading…</p>}
 
       {state.status === "error" && (
-        <div className="rounded-2xl border border-dashed border-sand-200 bg-sand-50 p-5 text-center">
-          <p className="text-sm font-700 text-ink-800">Can't reach the memories</p>
-          <p className="text-sm text-ink-700/55 mt-1">{state.error}</p>
+        <div className="rounded-2xl border border-dashed border-line bg-raised p-6">
+          <p className="text-xl font-700 text-fg">Can&apos;t reach the memories</p>
+          <p className="text-base text-muted mt-1">{state.error}</p>
         </div>
       )}
 
       {state.status === "ready" && shown.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-sand-200 bg-sand-50 p-6 text-center">
-          <p className="text-sm font-700 text-ink-800">Nothing here yet</p>
-          <p className="text-sm text-ink-700/55 mt-1 leading-snug">
-            Send a photo to the family group with a caption like
-            <br />
-            <span className="font-700">“Zohaib sports day”</span>
+        <div className="rounded-2xl border border-dashed border-line bg-raised p-8">
+          <p className="text-xl font-700 text-fg">Nothing here yet</p>
+          <p className="text-xl text-muted mt-1">
+            Send a photo to the family group with a caption like <span className="font-700">“Zohaib sports day”</span>
           </p>
         </div>
       )}
 
       {state.status === "ready" && shown.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3">
-          {shown.map((m) => (
-            <li key={m.id}>
-              <button
-                onClick={() => setOpen(m)}
-                className="w-full text-left rounded-2xl overflow-hidden bg-sand-50 border border-sand-200 hover:border-clay-400 active:scale-[0.99] transition"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/api/memories/${m.id}`}
-                  alt={m.title}
-                  loading="lazy"
-                  className="w-full h-28 object-cover"
-                />
-                <div className="p-2.5">
-                  <p className="font-800 text-xs text-ink-800 leading-snug truncate">{m.title}</p>
-                  <p className="text-[11px] text-ink-700/50 font-600 mt-0.5">{when(m.taken_at)}</p>
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ScrollPanel className="flex-1">
+          <ul className="grid grid-cols-4 gap-4">
+            {shown.map((m) => (
+              <li key={m.id}>
+                <button
+                  onClick={() => setOpen(m)}
+                  className="w-full text-left rounded-2xl overflow-hidden bg-surface border border-line shadow-tile active:scale-[0.98] transition"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/memories/${m.id}`} alt={m.title} loading="lazy" className="w-full h-40 object-cover" />
+                  <div className="px-4 py-3">
+                    <p className="text-lg font-600 text-fg truncate">{m.title}</p>
+                    <p className="text-base text-muted">{when(m.taken_at)}</p>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </ScrollPanel>
       )}
 
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-ink-900/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-bg/95 flex flex-col items-center justify-center p-6 cursor-pointer"
           onClick={() => setOpen(null)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`/api/memories/${open.id}`}
             alt={open.title}
-            className="max-w-full max-h-[80vh] rounded-2xl object-contain"
+            className="max-w-full max-h-[78vh] rounded-3xl object-contain shadow-tile"
           />
-          <p className="text-sand-50 font-800 mt-4">{open.title}</p>
-          <p className="text-sand-200/60 font-600 text-sm">{when(open.taken_at)}</p>
+          <p className="text-2xl font-700 text-fg mt-5">{open.title}</p>
+          <p className="text-base text-muted">{when(open.taken_at)} · tap anywhere to close</p>
         </div>
       )}
-    </section>
+    </div>
   );
 }
