@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { REMINDER_SOUNDS, soundById } from "../lib/sounds";
 import { playSound } from "../lib/audio";
+import Icon from "./Icon";
+import ScrollPanel from "./ScrollPanel";
 
 export const REMINDERS_KEY = "family-reminders-v1";
 const KEY = REMINDERS_KEY;
@@ -104,7 +106,6 @@ export default function RemindersTab() {
     setTime(r.time || "");
     setRepeat(r.repeat || "once");
     setSound(r.sound || "chime");
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function toggle(id) {
@@ -112,160 +113,175 @@ export default function RemindersTab() {
   }
   function remove(id) {
     persist(items.filter((it) => it.id !== id));
+    setConfirming(null);
+    if (editingId === id) resetForm();
   }
+
+  // Delete takes two taps: the first turns the button into "Delete?", which
+  // lasts four seconds. A child's stray tap cannot remove anything.
+  const [confirming, setConfirming] = useState(null);
+  useEffect(() => {
+    if (confirming == null) return;
+    const t = setTimeout(() => setConfirming(null), 4000);
+    return () => clearTimeout(t);
+  }, [confirming]);
 
   const active = items.filter((i) => !i.done);
   const done = items.filter((i) => i.done);
 
-  return (
-    <div className="space-y-5">
-      <section className="bg-white rounded-3xl shadow-card p-5 sm:p-6">
-        <h2 className="font-display text-2xl font-600 text-ink-800 mb-4">Family reminders</h2>
+  const field =
+    "h-16 rounded-2xl border border-line bg-raised px-5 text-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent";
 
-        <div className="flex gap-2">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && save()}
-            placeholder={editingId ? "Edit reminder…" : "Add a reminder…"}
-            className="flex-1 rounded-2xl border border-sand-200 bg-sand-50 px-4 py-3 text-sm font-600 text-ink-800 placeholder:text-ink-700/40 focus:outline-none focus:border-clay-400"
-          />
-          <button
-            onClick={save}
-            className="shrink-0 rounded-2xl bg-clay-500 text-white font-800 px-5 py-3 text-sm hover:bg-clay-600 active:scale-95 transition"
-          >
-            {editingId ? "Save" : "Add"}
-          </button>
-          {editingId && (
-            <button
-              onClick={resetForm}
-              className="shrink-0 rounded-2xl bg-sand-50 border border-sand-200 text-ink-700/70 font-800 px-4 py-3 text-sm hover:border-clay-400 active:scale-95 transition"
-            >
-              Cancel
-            </button>
+  function Row({ it }) {
+    const isDone = it.done;
+    const editing = editingId === it.id;
+    return (
+      <li
+        className={`flex items-center gap-4 rounded-2xl border px-3 py-2 ${
+          editing ? "border-accent bg-accent/10" : "border-line bg-surface"
+        } ${isDone ? "opacity-60" : ""}`}
+      >
+        <button
+          onClick={() => toggle(it.id)}
+          aria-label={isDone ? "Mark not done" : "Mark done"}
+          className={`shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center transition active:scale-[0.95] ${
+            isDone ? "bg-good text-on-inverse" : "bg-raised text-muted border-2 border-line"
+          }`}
+        >
+          {isDone && <Icon name="check" className="w-8 h-8" />}
+        </button>
+        <span className="flex-1 min-w-0">
+          <span className={`block text-2xl text-fg leading-snug ${isDone ? "line-through" : ""}`}>{it.text}</span>
+          {!isDone && scheduleLabel(it) && (
+            <span className="inline-block text-base font-600 text-accent mt-1">{scheduleLabel(it)}</span>
           )}
-        </div>
+        </span>
+        {!isDone && (
+          <button
+            onClick={() => startEdit(it)}
+            aria-label="Edit"
+            className="shrink-0 w-16 h-16 rounded-2xl bg-raised text-fg flex items-center justify-center active:scale-[0.95] transition"
+          >
+            <Icon name="pencil" className="w-7 h-7" />
+          </button>
+        )}
+        {confirming === it.id ? (
+          <button
+            onClick={() => remove(it.id)}
+            className="shrink-0 h-16 px-5 rounded-2xl bg-danger text-on-inverse text-xl font-700 active:scale-[0.95] transition"
+          >
+            Delete?
+          </button>
+        ) : (
+          <button
+            onClick={() => setConfirming(it.id)}
+            aria-label="Delete"
+            className="shrink-0 w-16 h-16 rounded-2xl bg-raised text-muted flex items-center justify-center active:scale-[0.95] transition"
+          >
+            <Icon name="trash" className="w-7 h-7" />
+          </button>
+        )}
+      </li>
+    );
+  }
 
-        {/* optional time + repeat */}
-        <div className="flex items-center gap-2 mt-2.5">
+  return (
+    <div data-ui="converted" className="grid grid-cols-[1.4fr_1fr] gap-5 h-full">
+      <section className="rounded-3xl bg-surface border border-line shadow-tile p-6 flex flex-col min-h-0">
+        <h2 className="font-title text-3xl text-fg mb-4">
+          To do{active.length > 0 && <span className="text-muted"> · {active.length}</span>}
+        </h2>
+        {ready && items.length === 0 ? (
+          <p className="text-xl text-muted">Nothing yet. Add the first family reminder on the right.</p>
+        ) : (
+          <ScrollPanel className="flex-1">
+            <ul className="space-y-3">
+              {active.map((it) => (
+                <Row key={it.id} it={it} />
+              ))}
+            </ul>
+            {done.length > 0 && (
+              <>
+                <p className="text-base font-700 uppercase tracking-[0.18em] text-muted mt-8 mb-3">Done</p>
+                <ul className="space-y-3">
+                  {done.map((it) => (
+                    <Row key={it.id} it={it} />
+                  ))}
+                </ul>
+              </>
+            )}
+          </ScrollPanel>
+        )}
+      </section>
+
+      <section className="rounded-3xl bg-surface border border-line shadow-tile p-6 flex flex-col gap-4">
+        <h2 className="font-title text-3xl text-fg">{editingId ? "Edit reminder" : "New reminder"}</h2>
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && save()}
+          placeholder="What needs remembering?"
+          aria-label="Reminder"
+          className={field}
+        />
+        <div className="grid grid-cols-2 gap-3">
           <input
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
             aria-label="Reminder time"
-            className="rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm font-700 text-ink-800 focus:outline-none focus:border-clay-400"
+            className={field}
           />
-          <select
-            value={repeat}
-            onChange={(e) => setRepeat(e.target.value)}
-            aria-label="Repeat"
-            className="flex-1 rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm font-700 text-ink-800 focus:outline-none focus:border-clay-400"
-          >
+          <select value={repeat} onChange={(e) => setRepeat(e.target.value)} aria-label="Repeat" className={field}>
             {REPEATS.map((r) => (
-              <option key={r.v} value={r.v}>{r.label}</option>
+              <option key={r.v} value={r.v}>
+                {r.label}
+              </option>
             ))}
           </select>
         </div>
-
-        {/* sound picker + preview (only matters for timed reminders) */}
-        <div className="flex items-center gap-2 mt-2">
+        <div className="flex gap-3">
           <select
             value={sound}
             onChange={(e) => setSound(e.target.value)}
             aria-label="Alert sound"
-            className="flex-1 rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm font-700 text-ink-800 focus:outline-none focus:border-clay-400"
+            className={`${field} flex-1 min-w-0`}
           >
             {REMINDER_SOUNDS.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
             ))}
           </select>
           <button
             onClick={() => playSound(soundById(sound))}
             aria-label="Preview sound"
-            className="shrink-0 rounded-xl bg-sand-50 border border-sand-200 px-3 py-2 text-sm font-800 text-ink-700/80 hover:border-clay-400 hover:text-clay-600 active:scale-95 transition"
+            className="shrink-0 h-16 px-5 rounded-2xl bg-raised text-fg text-xl font-600 flex items-center gap-2 active:scale-[0.97] transition"
           >
-            ▶ Test
+            <Icon name="play" className="w-6 h-6" />
+            Test
           </button>
         </div>
-        <p className="text-xs text-ink-700/45 mt-2">
-          Add a time to get an alert (sound + banner) when it's due — even on other tabs.
+        <p className="text-base text-muted">
+          Add a time to get a sound and a banner when it&apos;s due, on any screen.
         </p>
-
-        {ready && items.length === 0 && (
-          <p className="text-center text-ink-700/45 text-sm mt-6 py-4">
-            Nothing yet. Add the first family reminder above.
-          </p>
-        )}
-
-        {active.length > 0 && (
-          <ul className="mt-4 space-y-2">
-            {active.map((it) => (
-              <li
-                key={it.id}
-                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-                  editingId === it.id ? "bg-clay-400/10 border-clay-400/40" : "bg-sand-50 border-sand-200"
-                }`}
-              >
-                <button
-                  onClick={() => toggle(it.id)}
-                  aria-label="Mark done"
-                  className="shrink-0 w-6 h-6 rounded-full border-2 border-sand-200 bg-white hover:border-sage-500 transition"
-                />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-700 text-ink-800">{it.text}</span>
-                  {scheduleLabel(it) && (
-                    <span className="inline-flex items-center gap-1 text-xs font-700 text-clay-600 bg-clay-400/15 px-2 py-0.5 rounded-full mt-1">
-                      {scheduleLabel(it)}
-                    </span>
-                  )}
-                </span>
-                <button
-                  onClick={() => startEdit(it)}
-                  aria-label="Edit"
-                  className="shrink-0 text-ink-700/30 hover:text-clay-500 transition text-base leading-none"
-                >
-                  ✎
-                </button>
-                <button
-                  onClick={() => remove(it.id)}
-                  aria-label="Delete"
-                  className="shrink-0 text-ink-700/30 hover:text-clay-500 transition text-lg leading-none"
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {done.length > 0 && (
-          <>
-            <p className="text-xs font-800 text-ink-700/40 uppercase tracking-wider mt-6 mb-2">Done</p>
-            <ul className="space-y-2">
-              {done.map((it) => (
-                <li key={it.id} className="flex items-center gap-3 rounded-2xl px-4 py-2.5 opacity-60">
-                  <button
-                    onClick={() => toggle(it.id)}
-                    aria-label="Mark not done"
-                    className="shrink-0 w-6 h-6 rounded-full bg-sage-500 border-2 border-sage-500 flex items-center justify-center"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M5 13l4 4L19 7" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                  <span className="flex-1 text-sm font-600 text-ink-700/60 line-through">{it.text}</span>
-                  <button
-                    onClick={() => remove(it.id)}
-                    aria-label="Delete"
-                    className="shrink-0 text-ink-700/30 hover:text-clay-500 transition text-lg leading-none"
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <div className="mt-auto flex gap-3">
+          {editingId && (
+            <button
+              onClick={resetForm}
+              className="h-16 px-6 rounded-2xl bg-raised text-fg text-xl font-600 active:scale-[0.97] transition"
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            onClick={save}
+            disabled={!text.trim()}
+            className="flex-1 h-16 rounded-2xl bg-inverse text-on-inverse text-xl font-700 active:scale-[0.97] transition disabled:opacity-40"
+          >
+            {editingId ? "Save changes" : "+ Add reminder"}
+          </button>
+        </div>
       </section>
     </div>
   );

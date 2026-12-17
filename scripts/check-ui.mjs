@@ -31,6 +31,7 @@ const CONVERTED_FILES = [
   "components/NaatPlayer.js",
   "components/NamazTab.js",
   "components/QuranPlayer.js",
+  "components/RemindersTab.js",
   "components/SurahPlayer.js",
   "components/TrackTile.js",
   "components/FlipClock.js",

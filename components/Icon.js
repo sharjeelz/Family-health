@@ -8,6 +8,10 @@ const PATHS = {
   bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   "speaker-off": "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  check: "M5 13l4 4L19 7",
+  pencil: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  play: "M8 5l11 7-11 7z",
 };
 
 export default function Icon({ name, className = "w-6 h-6" }) {
