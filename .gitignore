@@ -17,3 +17,7 @@ certificates/
 
 # Family photographs — never in a public repo, and not in git history either.
 data/
+
+# Brainstorming mockups and browser-automation screenshots
+.superpowers/
+.playwright-mcp/
