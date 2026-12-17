@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { REMINDER_SOUNDS, soundById } from "../lib/sounds";
 import { playSound } from "../lib/audio";
 
-const KEY = "family-reminders-v1";
+export const REMINDERS_KEY = "family-reminders-v1";
+const KEY = REMINDERS_KEY;
 
 const REPEATS = [
   { v: "once", label: "Once" },

@@ -159,7 +159,7 @@ export default function CallScreen() {
   if (!call && !joined) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-ink-900">
+    <div data-hold-home className="fixed inset-0 z-[60] bg-ink-900">
       {/* The call itself lives here; kept mounted so a rejoin is instant. */}
       <div ref={holder} className={`w-full h-full ${joined || connecting ? "" : "hidden"}`} />
 

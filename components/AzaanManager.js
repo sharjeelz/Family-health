@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { usePrayerTimes, nextPrayer } from "../lib/usePrayerTimes";
 import { armAudio } from "../lib/audio";
+import { publishAudioLocked } from "../lib/audioState";
 
 // localStorage key: whether the azaan alert is enabled (default: on).
 export const AZAAN_ENABLED_KEY = "azaan-enabled-v1";
@@ -307,26 +308,17 @@ export default function AzaanManager() {
 
   useEffect(() => () => close(), []);
 
-  // "Enable sound" nudge — so a kiosk that's never been tapped can arm audio.
-  const showEnable = enabled && !audioReady && !active;
+  // The first touch anywhere unlocks sound (see above). Until then the section
+  // header shows a speaker-off icon, so a kiosk nobody has touched says so.
+  useEffect(() => {
+    publishAudioLocked(enabled && !audioReady);
+  }, [enabled, audioReady]);
 
   return (
     <>
-      {showEnable && (
-        <button
-          onClick={unlockAudio}
-          className="fixed bottom-24 left-4 wall:bottom-4 wall:left-auto wall:right-24 z-30 flex items-center gap-2 rounded-full bg-ink-800 text-sand-50 shadow-card pl-3 pr-4 py-2.5 active:scale-95 transition"
-        >
-          <span className="text-xs font-800 leading-tight text-left">
-            Tap to enable
-            <br />
-            Azaan sound
-          </span>
-        </button>
-      )}
-
       {active && (
         <div
+          data-hold-home
           className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-ink-900/70 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"

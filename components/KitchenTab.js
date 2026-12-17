@@ -5,6 +5,9 @@ import GroceryTab from "./GroceryTab";
 import KitchenSearch from "./KitchenSearch";
 import { fetchJson } from "../lib/fetchJson";
 import ShareList from "./ShareList";
+import MealTiming from "./MealTiming";
+import HydrationGuide from "./HydrationGuide";
+import BreadGuide from "./BreadGuide";
 
 // MyKitchen — recipes from the RecipyAI project, fetched server-side so no
 // credentials or account details reach the tablet. Two views: the library,
@@ -47,6 +50,7 @@ export default function KitchenTab() {
         {[
           ["recipes", "Recipes"],
           ["grocery", "Grocery"],
+          ["guides", "Guides"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -64,6 +68,16 @@ export default function KitchenTab() {
       </div>
 
       {sub === "grocery" && <GroceryTab />}
+
+      {/* Meal timing, water and the bread guide used to sit behind a floating
+          button on every screen. */}
+      {sub === "guides" && (
+        <div className="space-y-4">
+          <MealTiming />
+          <HydrationGuide />
+          <BreadGuide />
+        </div>
+      )}
 
       {sub === "recipes" && state.status !== "unconfigured" && (
         <KitchenSearch onOpenRecipe={open} />

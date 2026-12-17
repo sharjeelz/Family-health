@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { WATER_SCHEDULE } from "../lib/plan";
 import { useLang, t } from "../lib/i18n";
 import { playChime, installAudioArmer } from "../lib/audio";
+import Banner from "./Banner";
 
 const CHIME_KEY = "water-chime-v1";
 
@@ -35,9 +36,8 @@ export default function WaterReminder() {
           chimeOn = window.localStorage.getItem(CHIME_KEY) !== "0";
         } catch {}
         if (chimeOn) playChime();
+        // Stays until tapped: a fridge screen is often glanced at minutes later.
         setToast(true);
-        if (toastTimer.current) clearTimeout(toastTimer.current);
-        toastTimer.current = setTimeout(() => setToast(false), 15000);
       }
       prevDueRef.current = due;
     };
@@ -53,13 +53,11 @@ export default function WaterReminder() {
   const ur = lang === "ur";
 
   return (
-    <div className="fixed top-4 inset-x-0 z-40 flex justify-center px-4 pointer-events-none">
-      <button
-        onClick={() => setToast(false)}
-        className="pointer-events-auto pop-in flex items-center gap-2 rounded-full bg-[#2f6d99] text-white shadow-card pl-3 pr-4 py-2.5 active:scale-95"
-      >
-        <span className={`text-sm font-800 ${ur ? "font-urdu" : ""}`}>{t("waterToast", lang)}</span>
-      </button>
-    </div>
+    <Banner
+      label="Water"
+      lines={[t("waterToast", lang)]}
+      lineClassName={ur ? "font-urdu" : ""}
+      onDismiss={() => setToast(false)}
+    />
   );
 }

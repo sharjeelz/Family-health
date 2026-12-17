@@ -25,7 +25,8 @@ const REASONS = [
 // fridge, in a house with a nursery-age child. A tap would be pressed for fun,
 // and a press starts a siren. Holding is still one gesture and needs no
 // reading, but is essentially impossible to trigger by brushing past.
-export default function SosButton() {
+// Sits in the dock; the dock passes the size through `className`.
+export default function SosButton({ className = "" }) {
   const [held, setHeld] = useState(0); // 0..1, fills the ring
   const [state, setState] = useState(null); // null | "sending" | "sent" | "failed"
   const [sirenOn, setSirenOn] = useState(false);
@@ -215,9 +216,9 @@ export default function SosButton() {
         onPointerCancel={endHold}
         onContextMenu={(e) => e.preventDefault()}
         aria-label="Hold for one second to call Mum and Dad"
-        className="fixed left-4 bottom-24 wall:bottom-4 z-30 w-16 h-16 rounded-full bg-red-600 text-white shadow-card flex items-center justify-center hover:bg-red-700 active:scale-95 transition select-none touch-none"
+        className={`relative rounded-2xl bg-danger text-white flex items-center justify-center active:scale-[0.97] transition select-none touch-none ${className}`}
       >
-        <span className="font-800 text-lg tracking-wide">SOS</span>
+        <span className="font-800 text-2xl tracking-wide">SOS</span>
         {/* Ring fills as they hold, so the wait is visible, not guessed */}
         {held > 0 && (
           <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
@@ -230,7 +231,7 @@ export default function SosButton() {
       </button>
 
       {state && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 backdrop-blur-sm p-6">
+        <div data-hold-home className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 backdrop-blur-sm p-6">
           <div className="pop-in w-full max-w-md bg-sand-50 rounded-3xl shadow-card p-6 text-center">
             {state === "sending" && (
               <p className="font-display text-2xl text-ink-800 py-6">Calling Ammi and Abu…</p>

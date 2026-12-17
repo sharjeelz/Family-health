@@ -21,8 +21,12 @@ export default function ThemeClock() {
       if (root.dataset.theme !== theme) root.dataset.theme = theme;
     };
     apply();
+    const ready = requestAnimationFrame(() => document.documentElement.classList.add("theme-ready"));
     const t = setInterval(apply, 60000);
-    return () => clearInterval(t);
+    return () => {
+      cancelAnimationFrame(ready);
+      clearInterval(t);
+    };
   }, [sunrise, sunset]);
 
   return null;

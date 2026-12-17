@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { playSound } from "../lib/audio";
 import { soundById } from "../lib/sounds";
+import Banner from "./Banner";
 
 const KEY = "family-reminders-v1";
 const FIRED = "reminder-fired-v1";
@@ -70,9 +71,8 @@ export default function ReminderWatcher() {
       }
       if (due.length) {
         due.forEach((r) => playSound(soundById(r.sound)));
-        setToast({ texts: due.map((r) => r.text) });
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setToast(null), 30000);
+        // Stays until tapped, and a second batch adds to whatever is showing.
+        setToast((prev) => ({ texts: [...(prev?.texts || []), ...due.map((r) => r.text)] }));
       }
     };
 
@@ -86,19 +86,5 @@ export default function ReminderWatcher() {
 
   if (!toast) return null;
 
-  return (
-    <div className="fixed top-4 inset-x-0 z-40 flex justify-center px-4 pointer-events-none">
-      <button
-        onClick={() => setToast(null)}
-        className="pointer-events-auto pop-in w-full max-w-sm flex items-start gap-2.5 rounded-2xl bg-clay-600 text-sand-50 shadow-card px-4 py-3 text-left active:scale-95"
-      >
-        <span className="min-w-0">
-          <span className="block text-[11px] font-800 uppercase tracking-wider text-sand-100/70">Reminder</span>
-          {toast.texts.map((t, i) => (
-            <span key={i} className="block text-sm font-800 leading-snug">{t}</span>
-          ))}
-        </span>
-      </button>
-    </div>
-  );
+  return <Banner label="Reminder" lines={toast.texts} onDismiss={() => setToast(null)} />;
 }

@@ -76,6 +76,11 @@ body {
   color: rgb(var(--c-fg));
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The slow fade is for sunset and sunrise only. ThemeClock adds this class
+   after its first check, so a reload at night does not fade in from day. */
+.theme-ready body {
   transition: background-color 2.5s ease, color 2.5s ease;
 }
 
@@ -167,7 +172,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .flip-fold { display: none; }
-  body { transition: none; }
+  .theme-ready body { transition: none; }
 }
 
 /* Cards arrive in a short stagger rather than all at once. The delay is set
