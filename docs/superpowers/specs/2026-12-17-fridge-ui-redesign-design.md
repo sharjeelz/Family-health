@@ -1,7 +1,7 @@
 # Fridge UI redesign — design
 
 **Date:** 2026-12-17
-**Status:** design agreed in conversation, awaiting review of this document
+**Status:** approved 2026-12-17, not yet implemented
 
 ## Purpose
 
@@ -31,7 +31,7 @@ and never have to scroll as a page.
 
 Mockups agreed in the brainstorming session are kept in
 `.superpowers/brainstorm/` (gitignored): `visual-style.html`,
-`navigation.html`, `home-v2.html`.
+`navigation.html`, `home-v2.html`, `split-flap.html` (option C).
 
 ## 1. Look and theme
 
@@ -87,7 +87,7 @@ Sized for a 10" landscape screen read from 2–3 m:
 
 | Role | Size | Font |
 |---|---|---|
-| Home clock | ~180 px | Day: Fraunces 700. Night: Inter 200 |
+| Home clock | tiles ~180 px tall | Split-flap tiles in both themes (see Home), Oswald 500 digits |
 | Section title | 40 px | Day: Fraunces. Night: Inter 500 |
 | Large numbers (countdowns, temperatures) | 48–80 px | as the clock |
 | Body | **20 px minimum** | Inter |
@@ -110,8 +110,8 @@ Quran and Urdu fonts are unchanged.
 
 ### Motion
 
-200–300 ms, ease-out, and only in response to a touch, with one exception: the
-Home strip's 15 s rotation. `prefers-reduced-motion` turns transitions off.
+200–300 ms, ease-out, and only in response to a touch, with two exceptions:
+the Home strip's 15 s rotation and the clock's once-a-minute flip. `prefers-reduced-motion` turns transitions off.
 
 ## 2. Shell and navigation
 
@@ -171,8 +171,19 @@ stays, and the global timer covers the rest.
 
 Layout at 1280×800, top to bottom (see `home-v2.html`):
 
-1. **Clock block** (left): greeting (day only), time with AM/PM, Gregorian date,
-   Hijri date. **Weather** (right): current temperature, condition and city,
+1. **Clock block** (left): greeting (day only), a **split-flap clock**,
+   Gregorian date, Hijri date. See `split-flap.html`, option C.
+   - One tile per digit (`7` `2` `4`, or `1` `2` `0` `5`), a two-dot colon in
+     `accent`, and AM/PM as small text beside the tiles. 12-hour time, no
+     leading zero on the hour.
+   - Tiles follow the theme: **graphite tiles with light digits at night,
+     white card tiles with ink digits by day**. Each tile has a hairline split
+     across the middle. Digits are Oswald 500 (self-hosted with `next/font`).
+   - When a digit changes, its tile flips: the top half falls (300 ms ease-in),
+     then the bottom half lands (300 ms ease-out). Only the tiles that change
+     flip. Under `prefers-reduced-motion` the digit just changes.
+   - A component of its own (`FlipClock`), so the header's small clock can stay
+     plain text. **Weather** (right): current temperature, condition and city,
    today's high and low.
 2. **Prayer band**: "Next prayer" name and time on the left; the five times as
    chips with the next one highlighted; the countdown on the right in
