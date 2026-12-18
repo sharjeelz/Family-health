@@ -37,13 +37,22 @@ function FlipTile({ value }) {
 
 export default function FlipClock({ date }) {
   const { hour, minute, ampm } = clockDigits(date);
+  // Worked out once: recomputing it on each minute's redraw would shift the
+  // running animation and make the dots skip a beat.
+  const blinkDelay = useRef(`-${Date.now() % 1000}ms`).current;
   return (
     <div className="flex items-center gap-3" role="timer" aria-label={`${hour.join("")}:${minute.join("")} ${ampm}`}>
       {/* Keyed on the digit count so 9→10 and 12→1 start fresh tiles. */}
       <div className="flex gap-2" aria-hidden="true">
         {hour.map((d, i) => <FlipTile key={`h${hour.length}-${i}`} value={d} />)}
       </div>
-      <div className="flex flex-col gap-7 px-1" aria-hidden="true">
+      {/* Blinks once a second; the negative delay starts it in step with the
+          real second rather than whenever the page happened to load. */}
+      <div
+        className="colon-blink flex flex-col gap-7 px-1"
+        style={{ animationDelay: blinkDelay }}
+        aria-hidden="true"
+      >
         <i className="block w-4 h-4 rounded-full bg-accent" />
         <i className="block w-4 h-4 rounded-full bg-accent" />
       </div>

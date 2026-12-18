@@ -196,7 +196,17 @@ body {
   from { transform: rotateX(90deg); }
   to { transform: rotateX(0); }
 }
+/* The clock's colon ticks the seconds: lit for the first half of each second,
+   dimmed for the second. FlipClock lines the start up with the real second. */
+.colon-blink {
+  animation: colonBlink 1s steps(1, end) infinite;
+}
+@keyframes colonBlink {
+  0% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .colon-blink { animation: none; }
   .flip-fold { display: none; }
   .theme-ready body { transition: none; }
 }
