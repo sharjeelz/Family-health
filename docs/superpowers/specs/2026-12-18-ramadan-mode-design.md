@@ -1,7 +1,7 @@
 # Ramadan mode — design
 
 **Date:** 2026-12-18
-**Status:** agreed in conversation; being built
+**Status:** implemented 2026-12-18
 
 ## When it is on
 

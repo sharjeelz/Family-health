@@ -14,6 +14,9 @@ const OPENS = {
   reminders: ["reminders", "todo"],
   birthday: ["reminders", "coming"],
   occasion: ["reminders", "coming"],
+  "ramadan-eve": ["deen", "ramadan"],
+  qadr: ["deen", "ramadan"],
+  fasting: ["deen", "ramadan"],
 };
 
 
@@ -27,7 +30,52 @@ function Label({ children }) {
   return <p className="text-base font-700 uppercase tracking-[0.18em] text-muted">{children}</p>;
 }
 
+const FAST_WORD = { fasted: "fasting", half: "half fast", none: "not fasting" };
+
 function CardBody({ card }) {
+  if (card.kind === "ramadan-eve") {
+    return (
+      <div>
+        <Label>Ramadan</Label>
+        <p className="font-title text-5xl leading-tight text-fg">Ramadan starts tomorrow</p>
+        <p className="text-2xl font-600 text-accent">In shā&apos; Allāh · the first Taraweeh is tonight</p>
+      </div>
+    );
+  }
+  if (card.kind === "qadr") {
+    return (
+      <div className="flex items-center gap-8 w-full">
+        <div className="shrink-0">
+          <Label>Night {card.night} of Ramadan</Label>
+          <p className="font-title text-4xl leading-tight text-fg">Tonight may be Laylat al-Qadr</p>
+        </div>
+        <div className="flex-1 text-right" dir="rtl">
+          <p className="font-quran text-4xl leading-[1.7] text-fg">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</p>
+          <p className="font-urdu text-xl leading-[2] text-muted">اے اللہ! تو معاف کرنے والا ہے، معافی کو پسند کرتا ہے، پس مجھے معاف فرما۔</p>
+        </div>
+      </div>
+    );
+  }
+  if (card.kind === "fasting") {
+    return (
+      <div className="w-full">
+        <Label>Day {card.day} · who&apos;s fasting</Label>
+        <div className="flex gap-6 mt-3">
+          {card.people.map((p) => (
+            <div key={p.id} className="flex items-center gap-3">
+              <Avatar photo={p.photo} pos={p.pos} size={64} alt={p.name} />
+              <div>
+                <p className="text-xl font-600 text-fg">{p.name}</p>
+                <p className={`text-base ${p.status === "fasted" ? "text-good" : p.status === "half" ? "text-accent" : "text-muted"}`}>
+                  {p.status ? FAST_WORD[p.status] : "not marked"}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   if (card.kind === "ayah") {
     const { arabic, urdu, ref } = card.ayah;
     return (
@@ -93,11 +141,13 @@ function CardBody({ card }) {
 // One large card that moves on every 15 seconds. Tap or swipe to move it
 // yourself. A birthday or an Eid holds it for the day: it returns there 15
 // seconds after you last touched it.
-export default function HomeStrip({ now, onOpen }) {
+// `extra` are cards from outside the usual four (Ramadan's), put first.
+export default function HomeStrip({ now, onOpen, extra = [] }) {
   const minuteKey = now ? `${now.toDateString()} ${now.getHours()}:${now.getMinutes()}` : null;
   const { items: reminders } = useSharedList("reminders");
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const cards = useMemo(() => (now ? buildStripCards({ now, reminders }) : []), [minuteKey, reminders]);
+  const base = useMemo(() => (now ? buildStripCards({ now, reminders }) : []), [minuteKey, reminders]);
+  const cards = useMemo(() => [...extra, ...base], [extra, base]);
   const pin = pinnedIndex(cards);
   const [offset, setOffset] = useState(0);
   const lastManual = useRef(0);

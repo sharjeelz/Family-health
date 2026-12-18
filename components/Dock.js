@@ -13,7 +13,9 @@ export const SECTIONS = [
     label: "Faith",
     icon: "moon",
     title: "Faith",
+    // "Ramadan" only appears while Ramadan mode is on (see app/page.js).
     views: [
+      { id: "ramadan", label: "Ramadan", ramadanOnly: true },
       { id: "prayers", label: "Prayers" },
       { id: "quran", label: "Quran" },
       { id: "naats", label: "Naats" },

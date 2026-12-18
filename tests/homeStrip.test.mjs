@@ -69,3 +69,11 @@ test("a birthday beats Eid when both fall on the same day", () => {
   ];
   assert.equal(pinnedIndex(cards), 1);
 });
+
+test("a card marked pin holds the strip before anything else", () => {
+  const cards = [
+    { kind: "birthday", person: { name: "X", daysAway: 0 } },
+    { kind: "qadr", pin: true },
+  ];
+  assert.equal(pinnedIndex(cards), 1);
+});

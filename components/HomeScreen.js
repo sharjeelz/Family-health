@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FlipClock from "./FlipClock";
 import PrayerBand from "./PrayerBand";
+import RamadanBand from "./RamadanBand";
+import { useRamadan, useRamadanData } from "../lib/useRamadan";
+import { HOUSEHOLD } from "../lib/household";
 import HomeStrip from "./HomeStrip";
 import WeatherIcon from "./WeatherIcon";
 import { useWeatherData } from "./WeatherProvider";
@@ -33,6 +36,19 @@ function useMinute() {
 export default function HomeScreen({ onOpen }) {
   const now = useMinute();
   const w = useWeatherData();
+  const ramadan = useRamadan();
+  const { info } = ramadan;
+  const { fasts } = useRamadanData(info.active ? info.year : null);
+  const ramadanCards = useMemo(() => {
+    const cards = [];
+    if (info.eve) cards.push({ kind: "ramadan-eve", pin: true });
+    if (info.oddNight) cards.push({ kind: "qadr", night: info.day, pin: true });
+    if (info.active && info.fastDay) {
+      const status = (id) => fasts.find((f) => f.day === info.fastDay && f.person === id)?.status || null;
+      cards.push({ kind: "fasting", day: info.fastDay, people: HOUSEHOLD.map((p) => ({ ...p, status: status(p.id) })) });
+    }
+    return cards;
+  }, [info.eve, info.oddNight, info.active, info.fastDay, info.day, fasts]);
   const wx = typeof w.code === "number" ? describeWeather(w.code) : null;
 
   return (
@@ -78,8 +94,12 @@ export default function HomeScreen({ onOpen }) {
         </div>
       </div>
 
-      <PrayerBand now={now} onOpen={() => onOpen("deen")} />
-      <HomeStrip now={now} onOpen={onOpen} />
+      {ramadan.info.active ? (
+        <RamadanBand ramadan={ramadan} onOpen={() => onOpen("deen", "ramadan")} />
+      ) : (
+        <PrayerBand now={now} onOpen={() => onOpen("deen")} />
+      )}
+      <HomeStrip now={now} onOpen={onOpen} extra={ramadanCards} />
     </div>
   );
 }

@@ -24,6 +24,8 @@ import { QuranPlayerProvider } from "../components/QuranPlayer";
 import { LanguageProvider } from "../lib/i18n";
 import { useIdleReturn } from "../lib/useIdleReturn";
 import { migrateLegacyLists } from "../lib/useSharedList";
+import { useRamadan } from "../lib/useRamadan";
+import RamadanWatcher from "../components/RamadanWatcher";
 
 // One layout for the fridge tablet and a phone alike: a header, the section,
 // and the dock. The document never scrolls; only the section pane can.
@@ -58,7 +60,10 @@ export default function Home() {
   }, [tab, navCount]);
 
   const section = SECTIONS.find((s) => s.id === tab);
-  const view = views[tab] || section?.views?.[0]?.id;
+  // Some views only exist part of the year (Faith → Ramadan).
+  const ramadan = useRamadan();
+  const sectionViews = section?.views?.filter((v) => !v.ramadanOnly || ramadan.info.active);
+  const view = sectionViews?.some((v) => v.id === views[tab]) ? views[tab] : sectionViews?.[0]?.id;
 
   return (
     <WeatherProvider>
@@ -75,7 +80,7 @@ export default function Home() {
             {section?.title && (
               <SectionHeader
                 title={section.title}
-                views={section.views}
+                views={sectionViews}
                 view={view}
                 onView={(id) => setViews((v) => ({ ...v, [tab]: id }))}
               />
@@ -102,6 +107,7 @@ export default function Home() {
           <WaterReminder />
           <ReminderWatcher />
           <GateAlert onOpen={openTab} />
+          <RamadanWatcher ramadan={ramadan} />
         </QuranPlayerProvider>
       </LanguageProvider>
     </WeatherProvider>

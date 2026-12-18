@@ -6,6 +6,7 @@ import { AZAAN_ENABLED_KEY } from "./AzaanManager";
 import SurahPlayer from "./SurahPlayer";
 import NaatPlayer from "./NaatPlayer";
 import DuaCards from "./DuaCards";
+import RamadanView from "./RamadanView";
 
 function to12h(t) {
   const [hh, mm] = t.split(":").map(Number);
@@ -118,6 +119,7 @@ function PrayersView() {
 export default function NamazTab({ view = "prayers" }) {
   return (
     <div data-ui="converted" className="h-full">
+      {view === "ramadan" && <RamadanView />}
       {view === "prayers" && <PrayersView />}
       {view === "quran" && <SurahPlayer />}
       {view === "naats" && <NaatPlayer />}
