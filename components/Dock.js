@@ -44,7 +44,16 @@ export const SECTIONS = [
     ],
   },
   { id: "cameras", label: "Cams", icon: "camera", title: "Cameras" },
-  { id: "reminders", label: "Reminders", icon: "bell", title: "Reminders" },
+  {
+    id: "reminders",
+    label: "Reminders",
+    icon: "bell",
+    title: "Reminders",
+    views: [
+      { id: "todo", label: "To do" },
+      { id: "coming", label: "Coming up" },
+    ],
+  },
 ];
 
 // The menu along the bottom of every screen, with SOS always last.

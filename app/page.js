@@ -32,9 +32,12 @@ export default function Home() {
   // Bumped on every dock tap. The panel is keyed on it, so tapping a section —
   // including the one already open — remounts it and it refetches.
   const [navCount, setNavCount] = useState(0);
-  const openTab = (id) => {
+  // `view` opens a particular view of the section, e.g. Reminders → Coming up
+  // from the birthday card on Home.
+  const openTab = (id, view) => {
     setTab(id);
     setNavCount((n) => n + 1);
+    if (view) setViews((v) => ({ ...v, [id]: view }));
   };
   const [today, setToday] = useState(null);
   // The open view of each section that has views, remembered while you move
@@ -89,7 +92,7 @@ export default function Home() {
                 {tab === "chores" && <ChoresTab />}
                 {tab === "kitchen" && <KitchenTab view={view} />}
                 {tab === "cameras" && <CamerasTab />}
-                {tab === "reminders" && <RemindersTab />}
+                {tab === "reminders" && <RemindersTab view={view} />}
               </div>
             </div>
             <Dock current={tab} onOpen={openTab} />

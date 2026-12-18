@@ -9,7 +9,12 @@ import { formatDate, daysAwayLabel as personAway } from "../lib/birthdays";
 import { daysAwayLabel as occasionAway } from "../lib/hijriEvents";
 
 // Which section the corner arrow opens, per card.
-const OPENS = { ayah: "deen", reminders: "reminders", occasion: "deen" };
+const OPENS = {
+  ayah: ["deen"],
+  reminders: ["reminders", "todo"],
+  birthday: ["reminders", "coming"],
+  occasion: ["reminders", "coming"],
+};
 
 
 function to12h(hhmm) {
@@ -153,7 +158,7 @@ export default function HomeStrip({ now, onOpen }) {
         <button
           onClick={(e) => {
             e.stopPropagation();
-            onOpen(opens);
+            onOpen(...opens);
           }}
           aria-label="Open"
           className="absolute top-4 right-4 w-16 h-16 rounded-2xl bg-raised text-fg flex items-center justify-center active:scale-[0.97] transition"

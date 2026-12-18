@@ -5,6 +5,7 @@ import { REMINDER_SOUNDS, soundById } from "../lib/sounds";
 import { playSound } from "../lib/audio";
 import Icon from "./Icon";
 import ScrollPanel from "./ScrollPanel";
+import ComingUp from "./ComingUp";
 import { useSharedList } from "../lib/useSharedList";
 
 
@@ -44,7 +45,7 @@ function scheduleLabel(r) {
 
 // Reminders live on the server, shared with the family Telegram group's
 // /remind.
-export default function RemindersTab() {
+function TodoView() {
   const { items, status, error, change } = useSharedList("reminders");
   const [text, setText] = useState("");
   const [time, setTime] = useState("");
@@ -282,4 +283,17 @@ export default function RemindersTab() {
       </section>
     </div>
   );
+}
+
+// Reminders: the to-do list, or everything coming up (birthdays,
+// anniversaries, Islamic occasions).
+export default function RemindersTab({ view = "todo" }) {
+  if (view === "coming") {
+    return (
+      <div data-ui="converted" className="h-full">
+        <ComingUp />
+      </div>
+    );
+  }
+  return <TodoView />;
 }

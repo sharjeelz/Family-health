@@ -7,7 +7,7 @@ import HomeStrip from "./HomeStrip";
 import WeatherIcon from "./WeatherIcon";
 import { useWeatherData } from "./WeatherProvider";
 import { describeWeather } from "../lib/useWeather";
-import { formatHijri } from "../lib/hijriEvents";
+import { formatHijriArabic } from "../lib/hijriEvents";
 
 function greeting(hour) {
   if (hour < 12) return "Good morning";
@@ -46,7 +46,9 @@ export default function HomeScreen({ onOpen }) {
               <p className="mt-4 text-[28px] font-600 text-fg">
                 {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
               </p>
-              <p className="text-xl text-muted">{formatHijri(now)}</p>
+              <p className="font-arabic text-3xl text-muted mt-1 text-left" dir="rtl" lang="ar">
+                {formatHijriArabic(now)}
+              </p>
             </>
           )}
         </div>
